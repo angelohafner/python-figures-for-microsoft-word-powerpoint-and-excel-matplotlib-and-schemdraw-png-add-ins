@@ -10,6 +10,20 @@ Write Python in an English-language editor, preview the result, and insert one e
 
 The first video shows how to install the COM editions of Iguana LaTeX and Python Figures on Windows. The second walks you through an RC circuit report in Word, from numbering and cross-referencing equations to drawing the circuit with Schemdraw and plotting charging curves with Matplotlib.
 
+## RC circuit tutorial files
+
+**[Download all five example files (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/RC-examples.zip)** or follow along with the [hands-on tutorial on YouTube](https://youtu.be/GgJbzO8BhnE).
+
+| Download | What to try |
+| --- | --- |
+| [RC-example.docx](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/examples/rc-circuit/RC-example.docx) | Open the finished Word report with a numbered equation, a cross-reference, the circuit and the comparison plot. |
+| [RC-equation.tex](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/examples/rc-circuit/RC-equation.tex) | Paste the expression into **New Formula** in Iguana LaTeX and select **Quick mode**. |
+| [RC-circuit.py](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/examples/rc-circuit/RC-circuit.py) | Draw the 5 V circuit with a 1 kΩ resistor and a 100 µF capacitor in Schemdraw. |
+| [RC-baseline.py](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/examples/rc-circuit/RC-baseline.py) | Plot the capacitor voltage and locate the 100 ms time constant in Matplotlib. |
+| [compare_rc.py](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/examples/rc-circuit/compare_rc.py) | Use **Replace PNG** to compare the charging curves for 1 kΩ and 2 kΩ. |
+
+In Python Figures, choose **Open .py**, select a script and press **F5**. The Schemdraw example uses the `OUTPUT`, `DPI` and `TRANSPARENT` variables supplied by the add-in.
+
 ## Install the native add-ins
 
 **[Download the three add-ins and shared editor (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Native-Office.zip)**
