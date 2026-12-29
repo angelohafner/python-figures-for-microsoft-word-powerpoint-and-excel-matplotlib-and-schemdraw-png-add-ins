@@ -24,6 +24,8 @@ These files contain unsigned VBA macros. Follow your organization's macro policy
 
 ## Alternative COM installation
 
+**[Watch the installation tutorial on YouTube](https://youtu.be/YDEP_ucwHxU)** (3 min 17 sec). The video shows how to install the COM edition of Python Figures for Word, PowerPoint, and Excel on Windows. [Jump to Python Figures at 0:58](https://youtu.be/YDEP_ucwHxU?t=58).
+
 [Download the COM edition (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Office.zip)
 
 
