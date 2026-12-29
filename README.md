@@ -1,0 +1,74 @@
+# Python Figures for Microsoft Word, PowerPoint and Excel
+
+Write Python in an English-language editor, preview the result, and insert one embedded PNG in a document, slide or worksheet. Save the script separately as a .py file if you want to edit the figure later. Readers can view the picture without installing Python or the add-ins.
+
+| [Matplotlib example](app/examples/Matplotlib.py) | [Schemdraw example](app/examples/Schemdraw.py) |
+| --- | --- |
+| ![Matplotlib plot](previews/Matplotlib.png) | ![Schemdraw circuit](previews/Schemdraw.png) |
+
+## Install the native add-ins
+
+**[Download the three add-ins and shared editor (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Native-Office.zip)**
+
+1. Extract the entire ZIP to a permanent folder. On a new computer run **PrepareEditor.cmd** once. It sets up a private Python environment and the shared editor under `%LOCALAPPDATA%\PythonFigures`. Setup needs Windows x64, .NET Framework 4.8, curl.exe and internet access.
+2. In each desktop application you want to use, open **File > Options > Add-ins**. Choose the entry below under **Manage**, then click **Go**.
+3. Select the file and make sure the add-in is checked. The individual downloads below require the shared editor.
+
+| Application | Manage | Action | Add-in |
+| --- | --- | --- | --- |
+| Word | Word Add-ins or Templates | Global templates and add-ins > Add | [PythonFigures.dotm](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/Native/PythonFigures.dotm) |
+| PowerPoint | PowerPoint Add-ins | Add New | [PythonFigures.ppam](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/Native/PythonFigures.ppam) |
+| Excel | Excel Add-ins | Browse | [PythonFigures.xlam](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/Native/PythonFigures.xlam) |
+
+These files contain unsigned VBA macros. Follow your organization's macro policy. See the [native setup guide](Native/README.md) for details. If the COM edition is connected, the native tab stays hidden. Use one edition per application.
+
+## Alternative COM installation
+
+[Download the COM edition (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Office.zip)
+
+
+Extract the entire ZIP to a local folder, close Office, and run **Install.cmd**. Open the **Python Figures** tab. Tested with 64-bit Microsoft 365 on Windows and .NET Framework 4.8. The installer downloads an isolated CPython 3.13.12 distribution and binary wheels including Matplotlib, NumPy, Schemdraw, and Pillow. Installation needs internet access and curl.exe. It registers a per-user COM add-in and does not change the system Python or PATH.
+
+**Run only scripts you trust.** Python runs as your Windows user and can read files, write files, access the network, and start other processes. This is not a sandbox. Opening an Office document does not run its contents as Python.
+
+## Create a figure
+
+1. Place the cursor in Word, select a slide in PowerPoint, or select the top-left destination cell in Excel.
+2. Choose **Matplotlib** or **Schemdraw** to start with a working example. Paste your code or use **Open .py** to load UTF-8 source.
+3. Choose a resolution and click **Run & Preview** or press **F5**. Fix errors shown below the preview before inserting.
+4. Choose the width in centimeters. The default is 12 cm at 300 dpi. Click **Save .py** to keep the source separately. **Save PNG** exports the preview to disk.
+5. Click **Insert PNG**. Word inserts an inline picture at the end of the selection. PowerPoint centers it on the slide. Excel anchors a floating picture at the active cell.
+
+Only the PNG enters the document. Neither the source nor a link to a temporary file is embedded. To change the figure, select just the picture, click **Replace PNG**, reopen your saved script, run it, and confirm the replacement. The width is preserved subject to available space. Replacing creates a new picture, so picture effects, animations, and links may need to be reapplied.
+
+## Python examples
+
+~~~python
+import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [2, 4, 3], marker="o")
+plt.ylabel("Voltage (V)")
+plt.show()
+~~~
+
+~~~python
+import schemdraw
+import schemdraw.elements as elm
+with schemdraw.Drawing(show=False) as d:
+    d += elm.Resistor().label("R")
+    d += elm.Capacitor().down().label("C")
+d.save(OUTPUT, dpi=DPI, transparent=TRANSPARENT)
+~~~
+
+The renderer runs each preview in a fresh temporary directory, using the noninteractive Agg backend. It provides **OUTPUT** (absolute PNG filename), **DPI** (integer), and **TRANSPARENT** (boolean). Use absolute paths for input data. Relative files in the workspace disappear when the editor closes. Explicitly saving to OUTPUT works with other libraries such as Pillow. For example, use `fig.savefig(OUTPUT, dpi=DPI, transparent=TRANSPARENT, bbox_inches="tight")`. Explicit save options take precedence over the editor settings.
+
+If OUTPUT is absent, the renderer accepts a single PNG saved in the working directory, the current Matplotlib figure, or the last Schemdraw drawing. To choose among multiple figures, save the intended one to OUTPUT. The editor limits previews to 40 megapixels and stops the main Python process after two minutes.
+
+## COM maintenance and development
+
+**Uninstall.cmd** unregisters the add-in from all three hosts. The local runtime and editor stay in %LOCALAPPDATA%\PythonFigures. Close Office before removing that folder if you no longer need it.
+
+**Build.ps1** compiles the C# files using the .NET Framework compiler. For integration tests, install the add-in, close Office, then run CheckOffice.exe with Word, PowerPoint, or Excel as its argument from the project directory. Each test generates a sample Office file and verifies image replacement.
+
+## Build the native packages
+
+The [VBA source](Native/PythonFiguresNative.bas) is already embedded in the PFWord.dotm, PFSlides.pptm and PFExcel.xlam templates. If you change the module, update it in the templates using the Office VBA editor. Run `Native\Ribbon.ps1` to add the ribbon to the Word and Excel files and generate PythonFigures.pptm. Open that presentation in PowerPoint and save it as **PowerPoint Add-In (*.ppam)**. When rebuilding the editor, copy the updated FigureStudio.exe, render.py and examples from app into Native/app before packaging.
