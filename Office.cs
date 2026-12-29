@@ -1,0 +1,146 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+[assembly:ComVisible(true)]
+[Guid("B65AD801-ABAF-11D0-BB8B-00A0C90F2744"),InterfaceType(ComInterfaceType.InterfaceIsDual)]
+public interface IDTExtensibility2 {
+    [DispId(1)] void OnConnection([MarshalAs(UnmanagedType.IDispatch)] object app,int mode,[MarshalAs(UnmanagedType.IDispatch)] object addin,[MarshalAs(UnmanagedType.SafeArray,SafeArraySubType=VarEnum.VT_VARIANT)] ref Array custom);
+    [DispId(2)] void OnDisconnection(int mode,ref Array custom);
+    [DispId(3)] void OnAddInsUpdate(ref Array custom);
+    [DispId(4)] void OnStartupComplete(ref Array custom);
+    [DispId(5)] void OnBeginShutdown(ref Array custom);
+}
+[Guid("000C0396-0000-0000-C000-000000000046"),InterfaceType(ComInterfaceType.InterfaceIsDual)]
+public interface IRibbonExtensibility {
+    [DispId(1)] string GetCustomUI(string id);
+}
+[Guid("CC60EAB3-03D0-4A4C-9D01-CE0FB1BA1C07"),InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
+public interface IFigureCommands {
+    [DispId(201)] void Plot(object control);
+    [DispId(202)] void Circuit(object control);
+    [DispId(203)] void ReplaceFigure(object control);
+}
+[Guid("554764AF-2CE0-4353-88B8-B20386EB5313"),ProgId("PythonFigures.Connect"),
+ ClassInterface(ClassInterfaceType.None),ComDefaultInterface(typeof(IFigureCommands))]
+public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensibility {
+    dynamic app;
+    bool busy;
+    public void OnConnection(object host,int mode,object addin,ref Array custom){app=host;}
+    public void OnDisconnection(int mode,ref Array custom){app=null;}
+    public void OnAddInsUpdate(ref Array custom){}
+    public void OnStartupComplete(ref Array custom){}
+    public void OnBeginShutdown(ref Array custom){}
+    public string GetCustomUI(string id){
+        return @"<customUI xmlns='http://schemas.microsoft.com/office/2006/01/customui'>
+          <ribbon><tabs><tab id='pfMain' label='Python Figures'>
+          <group id='pfCreate' label='New figure'>
+          <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Run the script to preview a PNG.'/>
+          <button id='pfCircuit' label='Schemdraw' imageMso='ShapesInsertGallery' size='large' onAction='Circuit' supertip='Start with a circuit example.'/>
+          </group><group id='pfUpdate' label='Selected picture'>
+          <button id='pfReplace' label='Replace PNG' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Open your saved script or paste new code. The original width is preserved.'/>
+          </group></tab></tabs></ribbon></customUI>";
+    }
+    public void Plot(object c){Run("Matplotlib");}
+    public void Circuit(object c){Run("Schemdraw");}
+    public void ReplaceFigure(object c){Run("Replace");}
+
+    internal void Run(string mode,Action<string> test=null){
+        if(busy)return;
+        busy=true;
+        string dir=Path.Combine(Path.GetTempPath(),"PythonFigures-"+Guid.NewGuid().ToString("N"));
+        try{
+            string name=app.Name;
+            bool word=name.Contains("Word"), ppt=name.Contains("PowerPoint"), replace=mode=="Replace";
+            dynamic target=null,old=null;
+            float left=0,top=0,maxW=1400,maxH=1400;
+            const string select="Select one picture to replace.";
+            if(word){
+                if(app.Documents.Count==0)throw new Exception("Open a Word document first.");
+                target=app.Selection.Range.Duplicate;
+                if(replace){
+                    if(target.InlineShapes.Count!=1)throw new Exception("Select one inline picture.");
+                    old=target.InlineShapes[1];
+                    if(old.Type!=3)throw new Exception(select);
+                    target=old.Range.Duplicate;
+                }
+                target.Collapse(0);
+                dynamic page=target.Sections[1].PageSetup;
+                maxW=page.TextColumns[1].Width;
+                maxH=page.PageHeight-page.TopMargin-page.BottomMargin;
+                if((bool)target.Information[12]){
+                    dynamic cell=target.Cells[1];
+                    maxW=cell.Width-cell.LeftPadding-cell.RightPadding;
+                }
+            }else if(ppt){
+                if(app.Presentations.Count==0 || app.ActivePresentation.Slides.Count==0)
+                    throw new Exception("Open a presentation and select a slide.");
+                target=app.ActiveWindow.View.Slide;
+                maxW=app.ActivePresentation.PageSetup.SlideWidth;
+                maxH=app.ActivePresentation.PageSetup.SlideHeight;
+                if(replace){
+                    if(app.ActiveWindow.Selection.Type!=2 || app.ActiveWindow.Selection.ShapeRange.Count!=1)
+                        throw new Exception(select);
+                    old=app.ActiveWindow.Selection.ShapeRange[1];
+                }
+            }else{
+                if(app.Workbooks.Count==0)throw new Exception("Open a workbook first.");
+                target=app.ActiveSheet;
+                if(replace){
+                    try{
+                        dynamic shapes=app.Selection.ShapeRange;
+                        if(shapes.Count!=1)throw new Exception(select);
+                        old=shapes.Item(1);
+                    }catch{throw new Exception(select);}
+                }else{
+                    left=(float)app.ActiveCell.Left;top=(float)app.ActiveCell.Top;
+                }
+            }
+            if(replace && !word && old.Type!=13)throw new Exception(select);
+            Directory.CreateDirectory(dir);
+            if(test!=null)test(dir);
+            else{
+                string exe=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"FigureStudio.exe");
+                using(var p=Process.Start(new ProcessStartInfo(exe,"\""+dir+"\" "+mode){UseShellExecute=false})){
+                    p.WaitForExit();
+                    if(p.ExitCode==1)return;
+                    if(p.ExitCode!=0)throw new Exception("The Python editor closed unexpectedly.");
+                }
+            }
+            string file=Path.Combine(dir,"figure.png");
+            float width=replace?(float)old.Width:int.Parse(File.ReadAllText(Path.Combine(dir,"width")))*72f/25.4f;
+            float aspect;
+            using(var png=Image.FromFile(file))aspect=(float)png.Height/png.Width;
+            width=Math.Min(width,Math.Min(maxW,maxH/aspect));
+            if(word){
+                app.UndoRecord.StartCustomRecord("Python Figures");
+                try{
+                    dynamic pic=target.InlineShapes.AddPicture(file,false,true,target);
+                    pic.LockAspectRatio=-1;
+                    pic.Width=width;
+                    pic.AlternativeText="Python figure";
+                    if(replace)old.Delete();
+                    pic.Range.Select();
+                }finally{app.UndoRecord.EndCustomRecord();}
+            }else{
+                if(replace){left=(float)old.Left;top=(float)old.Top;}
+                else if(ppt){left=(maxW-width)/2;top=(maxH-width*aspect)/2;}
+                dynamic pic=target.Shapes.AddPicture(file,0,-1,left,top,width,width*aspect);
+                pic.LockAspectRatio=-1;
+                pic.AlternativeText="Python figure";
+                if(replace)old.Delete();
+                pic.Select();
+            }
+        }catch(Exception ex){
+            if(test!=null)throw;
+            MessageBox.Show(ex.Message,"Python Figures",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        }finally{
+            busy=false;
+            try{if(Directory.Exists(dir))Directory.Delete(dir,true);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+    }
+}
+

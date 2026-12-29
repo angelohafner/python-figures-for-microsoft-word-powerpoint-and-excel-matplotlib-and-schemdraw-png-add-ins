@@ -1,0 +1,42 @@
+$ErrorActionPreference='Stop'
+Set-Location $PSScriptRoot
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$xml=@'
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
+  <ribbon><tabs><tab id="pfNativeTab" label="Python Figures" getVisible="PFNativeVisible">
+    <group id="pfNativeNew" label="New figure">
+      <button id="pfNativePlot" label="Matplotlib" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
+      <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the PNG."/>
+    </group>
+    <group id="pfNativeUpdate" label="Selected picture">
+      <button id="pfNativeReplace" label="Replace PNG" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Select one embedded picture, open your script and generate a replacement."/>
+    </group>
+  </tab></tabs></ribbon>
+</customUI>
+'@
+function Write-RibbonPart($name,$text){
+    $e=$z.GetEntry($name)
+    if($e){$e.Delete()}
+    $writer=[IO.StreamWriter]::new($z.CreateEntry($name).Open(),[Text.UTF8Encoding]::new($false))
+    $writer.Write($text)
+    $writer.Dispose()
+}
+foreach($base in 'PFWord.dotm','PFSlides.pptm','PFExcel.xlam'){
+    $out='PythonFigures'+[IO.Path]::GetExtension($base)
+    Copy-Item $base $out -Force
+    $z=[IO.Compression.ZipFile]::Open("$pwd\$out",'Update')
+    try{
+        $s=[IO.StreamReader]::new($z.GetEntry('_rels/.rels').Open())
+        $rels=$s.ReadToEnd()
+        $s.Dispose()
+        Write-RibbonPart '_rels/.rels' $rels.Replace('</Relationships>','<Relationship Id="rPythonFigures" Type="http://schemas.microsoft.com/office/2006/relationships/ui/extensibility" Target="customUI/customUI.xml"/></Relationships>')
+        Write-RibbonPart 'customUI/customUI.xml' $xml
+        if($z.GetEntry('docProps/core.xml')){
+            $s=[IO.StreamReader]::new($z.GetEntry('docProps/core.xml').Open())
+            $core=$s.ReadToEnd()
+            $s.Dispose()
+            Write-RibbonPart 'docProps/core.xml' ($core -replace '<dc:creator>.*?</dc:creator>','<dc:creator>Python Figures</dc:creator>' -replace '<cp:lastModifiedBy>.*?</cp:lastModifiedBy>','<cp:lastModifiedBy/>')
+        }
+    }finally{$z.Dispose()}
+}
+

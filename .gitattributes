@@ -1,0 +1,9 @@
+* -text
+*.zip binary
+*.exe binary
+*.dll binary
+*.dotm binary
+*.ppam binary
+*.pptm binary
+*.xlam binary
+*.png binary

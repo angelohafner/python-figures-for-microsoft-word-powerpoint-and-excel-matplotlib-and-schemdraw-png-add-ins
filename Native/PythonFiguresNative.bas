@@ -1,0 +1,159 @@
+Attribute VB_Name = "PythonFiguresNative"
+Option Explicit
+Private busy As Boolean
+
+Public Sub PFNativeVisible(ByVal control As Office.IRibbonControl, ByRef visible)
+    Dim plugin As Office.COMAddIn
+    visible = True
+    For Each plugin In Application.COMAddIns
+        If LCase$(plugin.ProgId) = "pythonfigures.connect" Then
+            visible = Not plugin.Connect
+            Exit For
+        End If
+    Next
+End Sub
+
+Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
+    Select Case control.Id
+        Case "pfNativePlot": PFMatplotlib
+        Case "pfNativeCircuit": PFSchemdraw
+        Case "pfNativeReplace": PFReplacePNG
+    End Select
+End Sub
+
+Public Sub PFMatplotlib()
+    RenderPicture "Matplotlib"
+End Sub
+
+Public Sub PFSchemdraw()
+    RenderPicture "Schemdraw"
+End Sub
+
+Public Sub PFReplacePNG()
+    RenderPicture "Replace"
+End Sub
+
+Public Function PFNativeVersion() As String
+    PFNativeVersion = "Python Figures 1.0 - " & Application.Name
+End Function
+
+Private Sub RenderPicture(ByVal mode As String)
+    Dim host As Object, target As Object, oldPic As Object, pic As Object
+    Dim page As Object, cell As Object, fs As Object, shell As Object
+    Dim isWord As Boolean, isSlides As Boolean, replacing As Boolean, undo As Boolean
+    Dim editor As String, root As String, folder As String, png As String
+    Dim status As Long, widthPt As Single, maxW As Single, maxH As Single
+    Dim x As Single, y As Single, heightPt As Single, working As Boolean
+    Dim msg As String, f As Object, chosen As Object
+    If busy Then Exit Sub
+    busy = True
+    On Error GoTo Failed
+    Set host = Application
+    isWord = InStr(host.Name, "Word") > 0
+    isSlides = InStr(host.Name, "PowerPoint") > 0
+    replacing = mode = "Replace"
+    maxW = 1400
+    maxH = 1400
+    If isWord Then
+        If host.Documents.Count = 0 Then Err.Raise 5, , "Open a document first."
+        Set target = host.Selection.Range.Duplicate
+        If replacing Then
+            If target.InlineShapes.Count <> 1 Then Err.Raise 5, , "Select one inline picture."
+            Set oldPic = target.InlineShapes(1)
+            If oldPic.Type <> 3 Then Err.Raise 5, , "Select one embedded picture."
+            Set target = oldPic.Range.Duplicate
+        End If
+        target.Collapse 0
+        Set page = target.Sections(1).PageSetup
+        maxW = page.TextColumns(1).Width
+        maxH = page.PageHeight - page.TopMargin - page.BottomMargin
+        If target.Information(12) Then
+            Set cell = target.Cells(1)
+            maxW = cell.Width - cell.LeftPadding - cell.RightPadding
+        End If
+    ElseIf isSlides Then
+        If host.Presentations.Count = 0 Then Err.Raise 5, , "Open a presentation first."
+        If host.ActivePresentation.Slides.Count = 0 Then Err.Raise 5, , "Add a slide first."
+        Set target = host.ActiveWindow.View.Slide
+        Set page = host.ActivePresentation.PageSetup
+        maxW = page.SlideWidth
+        maxH = page.SlideHeight
+        If replacing Then
+            If host.ActiveWindow.Selection.Type <> 2 Then Err.Raise 5, , "Select one picture."
+            Set chosen = host.ActiveWindow.Selection.ShapeRange
+        End If
+    Else
+        If host.Workbooks.Count = 0 Then Err.Raise 5, , "Open a workbook first."
+        Set target = host.ActiveSheet
+        If TypeName(target) <> "Worksheet" Then Err.Raise 5, , "Select a worksheet first."
+        If replacing Then
+            On Error Resume Next
+            Set chosen = host.Selection.ShapeRange
+            On Error GoTo Failed
+            If chosen Is Nothing Then Err.Raise 5, , "Select one picture."
+        Else
+            x = host.ActiveCell.Left
+            y = host.ActiveCell.Top
+        End If
+    End If
+    If replacing And Not isWord Then
+        If chosen.Count <> 1 Then Err.Raise 5, , "Select one picture."
+        Set oldPic = chosen.Item(1)
+        If oldPic.Type <> 13 Then Err.Raise 5, , "Select one embedded picture."
+        x = oldPic.Left
+        y = oldPic.Top
+    End If
+    Set fs = CreateObject("Scripting.FileSystemObject")
+    root = Environ$("LOCALAPPDATA") & "\PythonFigures"
+    editor = root & "\app\FigureStudio.exe"
+    If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
+    End If
+    folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)
+    fs.CreateFolder folder
+    working = True
+    Set shell = CreateObject("WScript.Shell")
+    status = shell.Run("""" & editor & """ """ & folder & """ " & mode, 1, True)
+    If status = 1 Then GoTo Finish
+    png = folder & "\figure.png"
+    If status <> 0 Or Not fs.FileExists(png) Then Err.Raise 5, , "The editor did not return a PNG."
+    If replacing Then
+        widthPt = oldPic.Width
+    Else
+        Set f = fs.OpenTextFile(folder & "\width", 1)
+        widthPt = CSng(f.ReadAll) * 72 / 25.4
+        f.Close
+    End If
+    If widthPt > maxW Then widthPt = maxW
+    If isWord Then
+        host.UndoRecord.StartCustomRecord "Python Figures"
+        undo = True
+        Set pic = target.InlineShapes.AddPicture(png, False, True, target)
+    Else
+        Set pic = target.Shapes.AddPicture(png, 0, -1, x, y, -1, -1)
+    End If
+    pic.LockAspectRatio = -1
+    pic.Width = widthPt
+    If pic.Height > maxH Then pic.Height = maxH
+    pic.AlternativeText = "Python figure"
+    If isSlides And Not replacing Then
+        pic.Left = (maxW - pic.Width) / 2
+        pic.Top = (maxH - pic.Height) / 2
+    End If
+    If replacing Then oldPic.Delete
+    If isWord Then
+        pic.Range.Select
+    Else
+        pic.Select
+    End If
+Finish:
+    On Error Resume Next
+    If undo Then host.UndoRecord.EndCustomRecord
+    If working Then fs.DeleteFolder folder, True
+    busy = False
+    If Len(msg) > 0 Then MsgBox msg, vbInformation, "Python Figures"
+    Exit Sub
+Failed:
+    msg = Err.Description
+    Resume Finish
+End Sub
