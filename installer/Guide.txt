@@ -1,0 +1,18 @@
+Iguana LaTeX and Python Figures for Windows
+
+Word
+Open Iguana LaTeX > New Formula. For a first test, select Quick mode and enter x^2. For TikZ and CircuitikZ, clear Quick mode and allow time for the first package download. Select the picture to edit it, number it or copy its LaTeX source.
+
+Word, PowerPoint and Excel
+Choose Python Figures > Matplotlib or Schemdraw. Press F5 to preview, then Insert PNG. Save your own .py files separately. Only run trusted code.
+
+Examples
+Use the Tutorial examples shortcut in the Start menu. Copy examples to your Documents folder before editing them.
+
+Video tutorials
+https://www.youtube.com/playlist?list=PLVGxsPiT4zko
+
+Removal
+Close Office and remove Iguana LaTeX and Python Figures from Windows Installed apps. If you previously used separate COM installers, run those again to restore their registrations. Independently installed templates and their editors are separate.
+
+Built with Inno Setup. Setup downloads Python from python.org, wheels from PyPI, Tectonic from tectonic-typesetting/tectonic and Poppler from oschwartz10612/poppler-windows. The package licenses remain in the installation directories.

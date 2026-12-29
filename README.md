@@ -6,9 +6,32 @@ Write Python in an English-language editor, preview the result, and insert one e
 | --- | --- |
 | ![Matplotlib plot](previews/Matplotlib.png) | ![Schemdraw circuit](previews/Schemdraw.png) |
 
+## Install both add-ins on Windows
+
+**[Download Office-Addins-Setup.exe](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/Office-Addins-Setup.exe)**
+
+One installer adds **Iguana LaTeX** to Word and **Python Figures** to Word, PowerPoint and Excel. Both repositories offer the same file. Run it once per Windows account.
+
+1. Use Windows 10 or 11 x64, 64-bit desktop Office and .NET Framework 4.8. Save your work and close all three Office apps.
+2. Verify the download before opening it. This release is unsigned. Follow your organization's software policy. In PowerShell, run the following command from the download folder and compare the result with the SHA-256 below.
+
+   ~~~powershell
+   Get-FileHash .\Office-Addins-Setup.exe -Algorithm SHA256
+   ~~~
+
+   SHA-256: **3D023F6CEA5E5BB0D4F1B71DF6FE287E8FC409EBC57C8FC1921B5E7C738E7BBA**
+
+3. Open the installer, choose **Next → Install** and stay online. Setup downloads about 108 MB of verified dependencies, including a private Python runtime, Matplotlib, Schemdraw, Tectonic and Poppler. No separate Python or LaTeX setup is required.
+4. Choose **Open the tutorial examples folder** if desired, then **Finish**. You can also find **Tutorial examples** in the Start menu.
+5. Open a blank Word document and check both tabs. Try **Iguana LaTeX → New Formula** in Quick mode. Turn Quick mode off for TikZ and CircuitikZ. The first full render may download more packages. In **Python Figures**, choose **Matplotlib**, press **F5**, then choose **Insert PNG**. Only run trusted code.
+
+If a tab is missing, restart Office and check **File → Options → Add-ins → COM Add-ins → Go**. To uninstall, close Office and remove **Iguana LaTeX and Python Figures** from Windows Installed apps. Setup replaces earlier COM registrations but leaves standalone files in place. To return to a separate COM edition after removal, run its installer again. Disable duplicate native templates if needed.
+
+[Installer source, build instructions and tests](installer/BUILD.md)
+
 **[Watch the installation and usage tutorials on YouTube](https://www.youtube.com/playlist?list=PLVGxsPiT4zko)**
 
-The first video shows how to install the COM editions of Iguana LaTeX and Python Figures on Windows. The second walks you through an RC circuit report in Word, from numbering and cross-referencing equations to drawing the circuit with Schemdraw and plotting charging curves with Matplotlib.
+The playlist covers installation and walks you through an RC circuit report in Word, from numbering and cross-referencing equations to drawing the circuit with Schemdraw and plotting charging curves with Matplotlib.
 
 ## RC circuit tutorial files
 
@@ -24,7 +47,7 @@ The first video shows how to install the COM editions of Iguana LaTeX and Python
 
 In Python Figures, choose **Open .py**, select a script and press **F5**. The Schemdraw example uses the `OUTPUT`, `DPI` and `TRANSPARENT` variables supplied by the add-in.
 
-## Install the native add-ins
+## Optional standalone native add-ins
 
 **[Download the three add-ins and shared editor (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Native-Office.zip)**
 
@@ -41,8 +64,6 @@ In Python Figures, choose **Open .py**, select a script and press **F5**. The Sc
 These files contain unsigned VBA macros. Follow your organization's macro policy. See the [native setup guide](Native/README.md) for details. If the COM edition is connected, the native tab stays hidden. Use one edition per application.
 
 ## Alternative COM installation
-
-**[Watch the installation tutorial on YouTube](https://youtu.be/YDEP_ucwHxU)** (3 min 17 sec). The video shows how to install the COM edition of Python Figures for Word, PowerPoint, and Excel on Windows. [Jump to Python Figures at 0:58](https://youtu.be/YDEP_ucwHxU?t=58).
 
 [Download the COM edition (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Office.zip)
 
@@ -83,7 +104,7 @@ The renderer runs each preview in a fresh temporary directory, using the noninte
 
 If OUTPUT is absent, the renderer accepts a single PNG saved in the working directory, the current Matplotlib figure, or the last Schemdraw drawing. To choose among multiple figures, save the intended one to OUTPUT. The editor limits previews to 40 megapixels and stops the main Python process after two minutes.
 
-## COM maintenance and development
+## Standalone COM maintenance and development
 
 **Uninstall.cmd** unregisters the add-in from all three hosts. The local runtime and editor stay in %LOCALAPPDATA%\PythonFigures. Close Office before removing that folder if you no longer need it.
 
