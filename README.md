@@ -29,6 +29,8 @@ If a tab is missing, restart Office and check **File → Options → Add-ins →
 
 [Installer source, build instructions and tests](installer/BUILD.md)
 
+[Watch the Windows installation tutorial on YouTube](https://youtu.be/yYLnxWQPEJs) · [Follow the hands-on RC circuit tutorial](https://youtu.be/GgJbzO8BhnE)
+
 **[Watch the installation and usage tutorials on YouTube](https://www.youtube.com/playlist?list=PLVGxsPiT4zko)**
 
 The playlist covers installation and walks you through an RC circuit report in Word, from numbering and cross-referencing equations to drawing the circuit with Schemdraw and plotting charging curves with Matplotlib.
