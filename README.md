@@ -6,6 +6,10 @@ Write Python in an English-language editor, preview the result, and insert one e
 | --- | --- |
 | ![Matplotlib plot](previews/Matplotlib.png) | ![Schemdraw circuit](previews/Schemdraw.png) |
 
+**[Watch the installation and usage tutorials on YouTube](https://www.youtube.com/playlist?list=PLVGxsPiT4zko)**
+
+The first video shows how to install the COM editions of Iguana LaTeX and Python Figures on Windows. The second walks you through an RC circuit report in Word, from numbering and cross-referencing equations to drawing the circuit with Schemdraw and plotting charging curves with Matplotlib.
+
 ## Install the native add-ins
 
 **[Download the three add-ins and shared editor (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Native-Office.zip)**
