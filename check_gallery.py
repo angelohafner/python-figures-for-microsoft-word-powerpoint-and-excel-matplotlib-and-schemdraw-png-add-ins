@@ -19,6 +19,8 @@ def check(job):
         shutil.copyfile(example, folder / "source.py")
         subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(APP / "render.py"),
                         "95", "yes", style], cwd=folder, check=True, timeout=120)
+        pdf = (folder / "result.pdf").read_bytes()
+        assert pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF")
         svg = (folder / "result.svg").read_bytes()
         assert ET.fromstring(svg).tag.endswith("}svg")
         with Image.open(folder / "result.png") as image:
@@ -35,7 +37,7 @@ def check(job):
 
 if __name__ == "__main__":
     examples = sorted((APP / "examples").glob("*.py"))
-    assert len(examples) == 12
+    assert len(examples) == 30
     for example in examples:
         with Image.open(example.with_suffix(".png")) as thumbnail:
             thumbnail.verify()
@@ -43,4 +45,4 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(max_workers=2) as pool:
         for result in pool.map(check, jobs):
             print("PASS", result, flush=True)
-    print(len(jobs), "PNG and SVG pairs passed")
+    print(len(jobs), "PNG, SVG and PDF sets passed")

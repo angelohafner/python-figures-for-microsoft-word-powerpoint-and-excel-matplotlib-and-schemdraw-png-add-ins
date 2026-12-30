@@ -22,6 +22,8 @@ public interface IRibbonExtensibility {
 public interface IFigureCommands {
     [DispId(201)] void Plot(object control);
     [DispId(202)] void Circuit(object control);
+    [DispId(208)] void FromData(object control);
+    [DispId(209)] void Library(object control);
     [DispId(206)] void BrowseGallery(object control);
     [DispId(207)] void Defaults(object control);
     [DispId(205)] void FigureHelp(object control);
@@ -42,7 +44,9 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
         return @"<customUI xmlns='http://schemas.microsoft.com/office/2006/01/customui'>
           <ribbon><tabs><tab id='pfMain' label='Python Figures'>
           <group id='pfCreate' label='New figure'>
-          <button id='pfGallery' label='Gallery' imageMso='PictureInsertFromFile' size='large' onAction='BrowseGallery' supertip='Choose from twelve examples. Scripts run only after you request a preview.'/>
+          <button id='pfGallery' label='Gallery' imageMso='PictureInsertFromFile' size='large' onAction='BrowseGallery' supertip='Choose from 30 examples. Scripts run only after you request a preview.'/>
+          <button id='pfData' label='From Data' imageMso='TableInsertGallery' size='large' onAction='FromData' supertip='Plot a CSV, workbook or selected range in Excel. Imported values are embedded in the code.'/>
+          <button id='pfLibrary' label='My Figures' imageMso='FileOpen' size='large' onAction='Library' supertip='Browse your local library and favorites.'/>
           <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Preview the result, then insert an SVG or PNG.'/>
           <button id='pfCircuit' label='Schemdraw' imageMso='ShapesInsertGallery' size='large' onAction='Circuit' supertip='Start with a circuit example.'/>
           </group><group id='pfUpdate' label='Selected picture'>
@@ -60,6 +64,8 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
             Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
         }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
     }
+    public void FromData(object c){Run("Data");}
+    public void Library(object c){Run("Library");}
     public void BrowseGallery(object c){Run("Gallery");}
     public void Defaults(object c){
         try{
@@ -96,6 +102,24 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
             pic.Title=Prefix+Convert.ToBase64String(bytes);
             if(ReadSource(pic,false)!=source)throw new InvalidDataException("Office did not retain the full script.");
         }catch{pic.Delete();throw;}
+    }
+
+    static void SaveSelection(dynamic range,string dir){
+        if(range.Areas.Count!=1 || range.Rows.Count>1000 || range.Columns.Count>32)
+            throw new InvalidOperationException("Select one range up to 1,000 rows by 32 columns.");
+        if(range.Rows.Count<2 || range.Columns.Count<2)return;
+        object[,] values=(object[,])range.Value2;
+        using(var writer=new StreamWriter(Path.Combine(dir,"selection.tsv"),false,System.Text.Encoding.UTF8)){
+            for(int i=1;i<=values.GetLength(0);i++){
+                for(int j=1;j<=values.GetLength(1);j++){
+                    object v=values[i,j];
+                    if(v is ErrorWrapper || v is int)throw new Exception("Resolve Excel errors before importing.");
+                    if(j>1)writer.Write('\t');
+                    writer.Write("\""+Convert.ToString(v,System.Globalization.CultureInfo.InvariantCulture).Replace("\"","\"\"")+"\"");
+                }
+                writer.WriteLine();
+            }
+        }
     }
 
     internal void Run(string mode,Action<string> test=null){
@@ -156,6 +180,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                 string previous=ReadSource(old,ppt);
                 if(previous!=null)File.WriteAllText(data,previous);
             }
+            if(mode=="Data" && !word && !ppt)SaveSelection(app.Selection,dir);
             if(test!=null)test(dir);
             else{
                 string exe=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"FigureStudio.exe");

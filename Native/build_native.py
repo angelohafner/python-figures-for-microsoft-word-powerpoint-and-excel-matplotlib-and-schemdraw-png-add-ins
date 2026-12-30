@@ -48,7 +48,7 @@ def build():
         files.append(name)
     examples = sorted("examples/" + p.name for p in (HERE.parent / "app/examples").iterdir()
                       if p.suffix in (".py", ".png"))
-    for file in ["ICSharpCode.AvalonEdit.dll", "AvalonEdit-LICENSE.txt", "Help.html", "FigureStudio.exe", "render.py"] + examples:
+    for file in ["ICSharpCode.AvalonEdit.dll", "AvalonEdit-LICENSE.txt", "Help.html", "FigureStudio.exe", "render.py","figure_tools.py"] + examples:
         name = "app/" + file
         shutil.copyfile(HERE.parent / name, HERE / name)
         files.append(name)

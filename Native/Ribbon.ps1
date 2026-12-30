@@ -5,7 +5,9 @@ $xml=@'
 <customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
   <ribbon><tabs><tab id="pfNativeTab" label="Python Figures" getVisible="PFNativeVisible">
     <group id="pfNativeNew" label="New figure">
-      <button id="pfNativeGallery" label="Gallery" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Choose from twelve examples before running Python."/>
+      <button id="pfNativeGallery" label="Gallery" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Choose from 30 examples before running Python."/>
+      <button id="pfNativeData" label="From Data" imageMso="TableInsertGallery" size="large" onAction="PFNativeClick" supertip="Plot a CSV, workbook or selected Excel range. Values are embedded in the code."/>
+      <button id="pfNativeLibrary" label="My Figures" imageMso="FileOpen" size="large" onAction="PFNativeClick" supertip="Browse your local library and favorites."/>
       <button id="pfNativePlot" label="Matplotlib" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
       <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the figure."/>
     </group>

@@ -4,13 +4,15 @@ Create a plot or circuit in Office, then reopen the picture to change the Python
 
 **[Download the Windows installer](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/Office-Addins-Setup.exe)** · [Check requirements and SHA-256](#install-both-add-ins-on-windows) · [VBA edition](#optional-standalone-native-add-ins) · [COM only](#alternative-com-installation)
 
-[New in 1.3](#gallery-styles-and-defaults) · [First figure](#create-a-figure) · [Edit and copy](#edit-and-copy-python-figures) · [Examples](#python-examples) · [Troubleshooting](#troubleshooting) · [Compatibility](#com-and-vba-compatibility)
+[New in 1.4](#parameters-data-and-personal-library) · [First figure](#create-a-figure) · [Edit and copy](#edit-and-copy-python-figures) · [Examples](#python-examples) · [Troubleshooting](#troubleshooting) · [Compatibility](#com-and-vba-compatibility)
 
 > **Offline help in English and Portuguese**
 >
 > Choose **Python Figures → Help** in Office or press **F1** in the editor. The guide opens in your browser, works offline and includes examples you can copy. Use **Ctrl+F** to search or **Print / PDF** to save a copy.
 >
 > **Ajuda em português** · Abra **Help** na aba Python Figures ou pressione **F1** no editor. Se necessário, clique em **Português** no alto da página.
+
+**Do I need to install Python?** The COM installer and the VBA setup helper (`PrepareEditor.cmd`) automatically prepare private Python environments with **NumPy, Matplotlib, Schemdraw and Pillow**. Stay online during setup. The 30 built-in examples need no manual Python installation. Your own scripts may require additional packages in the environment used by the add-in. Anyone can view the pictures in Office without installing Python.
 
 ## Create a figure
 
@@ -23,6 +25,34 @@ Create a plot or circuit in Office, then reopen the picture to change the Python
 
 **Run only code you trust.** F5 runs Python with your Windows permissions. Review shared scripts before running them. Anyone who receives the Office file can recover the code. Remove secrets and share any external data separately.
 
+## Parameters, data and personal library
+
+**Change a value without searching the code.** Open **Matplotlib → Parameters**. Set R to 2000 and click **Apply + preview**. With the built-in 100 µF capacitor the marker moves from 100 ms to 200 ms. To edit without running the script, choose **Apply changes**. Parameters detects numeric assignments at the top level such as `R = 1000 # Resistance [Ω]`. Use the units in the code. Calculated expressions stay in Python.
+
+![Changing a numeric value in Parameters](previews/Parameters.png)
+
+### Plot Excel or CSV data
+
+1. In Excel select a single rectangular range including its headings, then choose **Python Figures → From Data**. In Word or PowerPoint, choose **From Data → Import CSV / Excel** or **Paste table**.
+2. Review the cells. Put X in the first column and a numeric series in each other column. Choose **Plot columns** to generate a script, review it and press **F5**. Choose **Insert Figure**.
+3. Copy the picture to another document with **Ctrl+C** and **Ctrl+V**. Select it and choose **Edit Figure → Data**. Change a value or reimport the source file, click **Apply DATA**, press **F5** and choose **Update Figure**.
+
+![Review and edit the table in Data](previews/Data.png)
+
+CSV, TSV, XLSX and XLSM imports use stored values. Recalculate and save the workbook first. Macros and formulas do not run during import. Dates may appear as serial numbers. Choose up to 1,000 rows including headings, 32 columns and 18,000 bytes of generated Python table code. For larger workbooks, use an Excel selection.
+
+The picture contains a snapshot. Editing the original file does not update a picture automatically. **Apply DATA** changes only the Python list. Use `DATA[0]` for headings and `DATA[1:]` for values in custom scripts. **Plot columns** replaces the script. See **Gallery → Measurement table** for a working example.
+
+**Check data before sharing.** The Office picture, copied script, saved Python file and exported library can all contain imported values. Files opened directly by your own script remain external.
+
+### Save and reuse a model
+
+After previewing a plot, click **Save to Library**. Give it a name and description. **My Figures** shows thumbnails, favorites and recently used models. COM and VBA share `%LOCALAPPDATA%\PythonFigures\Library`. **Export ZIP** includes every saved model. **Import ZIP** adds copies. Review shared code before running it.
+
+**Save PDF** exports compatible plots as vector graphics. Images within a plot retain their pixel resolution. Scripts that produce only bitmaps offer PNG. To keep editing later, save the Office file.
+
+**Editor shortcuts** · Use **Ctrl+F** to find and **Ctrl+H** to replace exact text. Drag the divider between code and preview. **Dark code** switches the editor theme. **Format code** expands indentation tabs and removes trailing spaces after checking that the parsed code is unchanged. Indentation follows the preceding line. The editor selects the error line when Python identifies one in the script.
+
 ## Gallery, styles and defaults
 
 Choose **Python Figures → Gallery** or click **Gallery** in the editor. Filter by topic or search for a term such as `Bode`. Select a preview to open its Python source. Review the code, choose a **Style** and press **F5**.
@@ -31,16 +61,16 @@ Choose **Python Figures → Gallery** or click **Gallery** in the editor. Filter
 
 | Topic | Examples |
 | --- | --- |
-| Circuits | Capacitor charging, RC circuit, voltage divider |
-| Control | Bode plot, step response |
-| Power | Voltage phasors, sinusoidal PWM, three-phase voltages, harmonic spectrum |
-| Data | Sensor calibration, resistance histogram, temperature map |
+| Circuits | Capacitor charging, RC circuit, Voltage divider, Series RLC transient, Single-line diagram, Three-phase bridge rectifier, Buck and boost converters |
+| Control | Bode plot, Step response, Nyquist plot, Root locus |
+| Power | Voltage phasors, Sinusoidal PWM, Three-phase voltages, Harmonic spectrum, Power triangle, Magnetization loop, Transformer saturation, Asymmetric fault current, Symmetrical components, Clarke and Park transforms, Bipolar SPWM inverter, Overcurrent relay curves, Induction motor torque |
+| Data | Sensor calibration, Resistance histogram, Temperature map, Fourier spectrum, 3D surface, Measurement table |
 
 **Try it with a Bode plot.** Preview it with **Slides** for large labels and thick lines. Switch to **Journal** and press **F5** to see serif labels and finer lines. Choose **Report** for a light grid, **Grayscale** for gray output or **Original** to use the script’s own formatting. A script can override individual style settings. Grayscale also converts the final colors. Check the target journal’s requirements before publishing.
 
 **Defaults** saves the style, DPI, transparency, SVG preference and editor text size for your Windows account. Choose **Save defaults** to apply them to new figures in all three applications, in both COM and VBA. To restore the original values, choose **Reset → Save defaults**.
 
-**Edit Figure** restores each picture’s own settings. Use 1.3 at both ends to preserve the style and output preference when moving a figure. **Copy Python Code** and **Save .py** give you just the script. A standalone script may need its own formatting to match the Office preview.
+**Edit Figure** restores each picture’s own settings. Use 1.4 at both ends to preserve the style and output preference when moving a figure. **Copy Python Code** and **Save .py** include the DATA list in the script. A standalone script may need its own formatting to match the Office preview.
 
 [View the Defaults dialog](previews/Defaults.png)
 
@@ -52,7 +82,7 @@ Choose **Python Figures → Gallery** or click **Gallery** in the editor. Filter
 2. Choose **Python Figures → Edit Figure**. Review the restored script before running it. Opening the editor does not run Python.
 3. Change the code and press **F5** to preview. Choose **Update Figure**, then save the Office file.
 
-In the capacitor example, change `R, C = 1000, 100e-6` to `R, C = 2000, 100e-6`. Change the fixed label from `100 ms` to `200 ms`. Press **F5** and check that the time axis now ends at 1 s.
+In the 1.4 capacitor example, set R to 2000 in **Parameters**. The label updates automatically. In older scripts, edit the fixed label manually if needed.
 
 ### Copy between Word, PowerPoint and Excel
 
@@ -70,16 +100,16 @@ Updates replace the picture, so check any animations, effects or links afterward
 | Copy unsaved edits | Choose **Copy Code** inside the editor. Use **Save .py** for a separate script. |
 | Enlarge a diagram | Keep **Insert as SVG** selected when available. Vector paths remain sharp. Embedded raster layers retain their original resolution. |
 | Insert a bitmap | Clear **Insert as SVG**. Start with 300 DPI and enable **Transparent** for a colored background. |
-| Export an image | Use **Save SVG** or **Save PNG**. Keep the Office file to edit the script later. |
+| Export an image | Use **Save PDF**, **Save SVG** or **Save PNG**. Keep the Office file to edit the script later. |
 | Zoom in the editor | **A− / A+** or **Ctrl + mouse wheel** changes the text size. **− / + / Fit** changes the preview. Neither changes the size in Office. |
 
-Both editions read scripts embedded by 1.1 and 1.2. New figures start at 12 cm wide when space allows. Updates keep the width you set in Office and adjust the height to match the plot.
+Both editions read scripts embedded by 1.1, 1.2 and 1.3. New figures start at 12 cm wide when space allows. Updates keep the width you set in Office and adjust the height to match the plot.
 
 ## Install both add-ins on Windows
 
 **[Download Office-Addins-Setup.exe](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/Office-Addins-Setup.exe)**
 
-Installer **1.3** adds **Iguana LaTeX** to Word and **Python Figures** to Word, PowerPoint and Excel. Both repositories offer the same file. Run it once per Windows account.
+Installer **1.4** adds **Iguana LaTeX** to Word and **Python Figures** to Word, PowerPoint and Excel. Both repositories offer the same file. Run it once per Windows account.
 
 1. Use Windows 10 or 11 x64, 64-bit desktop Office and .NET Framework 4.8. Save your work and close all three Office apps.
 2. Verify the download before opening it. This release is unsigned. Follow your organization's software policy. In PowerShell, run the following command from the download folder and compare the result with the SHA-256 below.
@@ -88,7 +118,7 @@ Installer **1.3** adds **Iguana LaTeX** to Word and **Python Figures** to Word, 
    Get-FileHash .\Office-Addins-Setup.exe -Algorithm SHA256
    ~~~
 
-   SHA-256: **3FA051EC0BDDBD28202E474055D8D29BA7431D94830D01F0023E8D62C945789C**
+   SHA-256: **996DF5D44AABE383117DC682E328C7969C86BA99713CCA6DB4177EF7CF9ED099**
 
 3. Open the installer, choose **Next → Install** and stay online. Setup downloads about 108 MB of verified dependencies, including a private Python runtime, Matplotlib, Schemdraw, Tectonic and Poppler. No separate Python or LaTeX setup is required.
 4. Choose **Open the tutorial examples folder** if desired, then **Finish**. You can also find **Tutorial examples** in the Start menu.
@@ -100,7 +130,7 @@ To uninstall, close Office and remove **Iguana LaTeX and Python Figures** from W
 
 ## Optional standalone native add-ins
 
-**Native VBA 1.3** uses the same embedded script format as the COM edition. [Edit and copy figures](#edit-and-copy-python-figures) in either edition. To upgrade, close Office, replace the old add-ins and run **PrepareEditor.cmd** again, even if Python is already installed. The combined installer installs COM only.
+**Native VBA 1.4** uses the same embedded script format as the COM edition. [Edit and copy figures](#edit-and-copy-python-figures) in either edition. To upgrade, close Office, replace the old add-ins and run **PrepareEditor.cmd** again, even if Python is already installed. The combined installer installs COM only.
 
 **[Download the three add-ins and shared editor (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Native-Office.zip)**
 
@@ -168,6 +198,8 @@ If OUTPUT is absent, the renderer accepts a single PNG saved in the working dire
 
 **[Watch the installation and usage tutorials on YouTube](https://www.youtube.com/playlist?list=PLVGxsPiT4zko)**
 
+> **Using the RC video with version 1.4** · The circuit and equations still apply. Use **Insert Figure** in place of **Insert PNG**. To change an existing picture, select **Edit Figure**, press **F5** after editing, then choose **Update Figure**. Drag a corner in Office to resize. Saving a separate `.py` file is optional. The current editor supports both SVG and PNG.
+
 The playlist covers installation and walks you through an RC circuit report in Word, from numbering and cross-referencing equations to drawing the circuit with Schemdraw and plotting charging curves with Matplotlib.
 
 ## RC circuit tutorial files
@@ -186,7 +218,7 @@ Open **Python Figures → Matplotlib** or **Schemdraw**, choose **Open .py**, se
 
 ## COM and VBA compatibility
 
-**Python Figures 1.3 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
+**Python Figures 1.4 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
 
 For example, copy a picture from PowerPoint running COM and paste it into Word running VBA. In Word, select the picture, choose **Python Figures → Edit Figure**, review the code, press **F5** and choose **Update Figure**. Save the document. A colleague using COM can reopen the updated figure without a separate `.py` file.
 
@@ -204,11 +236,11 @@ For example, copy a picture from PowerPoint running COM and paste it into Word r
 | Excel | PowerPoint | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
 | Excel | Excel | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
 
-The tests opened a copy of the original file within the same application and used normal copy and paste between applications. One paste from Excel (VBA) to Word (COM) needed a second attempt. Each test resized the original picture to 271 points (about 9.56 cm), saved and reopened the destination, then checked the code and settings. The edit changed the resistance from 2 to 3 kΩ, switched from Journal to Report, raised the resolution from 160 to 170 DPI and turned off transparency. After saving and reopening, the new code and settings were intact, the SVG paths had changed and the width was preserved.
+One paste from Word (VBA) to Excel (COM) needed a second attempt. The tests opened a copy of the original file within the same application and used normal copy and paste between applications. Each test resized the original picture to 271 points (about 9.56 cm), saved and reopened the destination, then checked the code and settings. The edit changed R from 2 to 3 kΩ using the parameter editor logic, updated the embedded table from 5 to 4 V, switched from Journal to Report, raised the resolution from 160 to 170 DPI and turned off transparency. After saving and reopening, the new code and settings were intact, the SVG paths had changed and the width was preserved.
 
-**Copy Python Code** also passed in each of the six application and edition combinations. Separately, all 12 gallery examples rendered in all five styles, producing 60 PNG and SVG pairs.
+**Copy Python Code** also passed in each of the six application and edition combinations. Separately, all 30 gallery examples rendered in all five styles, producing 150 sets of PNG, SVG and PDF files.
 
-The tests called the COM commands and VBA macros directly. Test adapters selected an automated editor and reported errors to the test runner. Ribbon clicks and Paste Special were outside the test scope.
+The tests called COM commands and VBA macros directly with the shared editor. Both Excel editions started from a selected range. Test adapters selected an automated editor and reported errors to the test runner. Ribbon clicks and Paste Special were outside the test scope.
 
 ## Standalone COM maintenance and development
 
@@ -218,7 +250,7 @@ The editor uses [AvalonEdit 6.3.1.120](https://github.com/icsharpcode/AvalonEdit
 
 **Build.ps1** compiles the C# files using the .NET Framework compiler. For integration tests, install the add-in, close Office, then run CheckOffice.exe with Word, PowerPoint, or Excel as its argument from the project directory. Each test saves and reopens sample files, checks the embedded script and preview settings, and verifies picture replacement.
 
-Run `python check_gallery.py` with the rendering dependencies installed to test all 60 example and style combinations. The script checks PNG and SVG output and verifies gray levels for the Grayscale style.
+Run `python check_gallery.py` with the rendering dependencies installed to test all 150 example and style combinations. Run `python check_tools.py` to test parameters and tabular imports. The gallery test checks PNG, SVG and PDF output and verifies gray levels for the Grayscale style.
 
 ## Build the native packages
 

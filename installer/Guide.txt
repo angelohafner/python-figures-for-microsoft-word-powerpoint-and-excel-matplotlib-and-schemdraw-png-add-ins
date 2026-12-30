@@ -1,4 +1,4 @@
-Iguana LaTeX and Python Figures 1.3
+Iguana LaTeX and Python Figures 1.4
 Windows desktop Office
 
 OPEN THE OFFLINE GUIDE
@@ -7,9 +7,14 @@ In the Python editor, press F1. Use Ctrl+F in the browser to search.
 You can also open Figures\Help.html from the installation folder.
 Para ler em português, abra Help e escolha Português no topo da página.
 
+PYTHON SETUP
+The installer provides private Python, NumPy, Matplotlib, Schemdraw and
+Pillow. No separate Python setup is required for the gallery. The optional
+VBA edition uses PrepareEditor.cmd. Other scripts may need extra packages.
+
 FIRST PYTHON FIGURE
 1. Click in a Word document, on a PowerPoint slide or in an Excel cell.
-2. Choose Python Figures > Gallery and select one of 12 examples.
+2. Choose Python Figures > Gallery and select one of 30 examples.
 3. Review the code. Press F5 to preview and click Insert Figure.
 4. Resize the picture in Office, then save your file.
 
@@ -19,6 +24,15 @@ changing styles. Choose Original to use the script's own formatting.
 Under Defaults, save your preferred style, DPI, background, SVG option
 and editor text size. COM and VBA share these defaults on this PC.
 Edit Figure restores the individual picture settings.
+
+PARAMETERS, TABLES AND LIBRARY
+Choose Parameters to adjust numeric assignments. Use From Data to
+plot a selected Excel range or import a CSV or Excel file with headings.
+Review the values, choose Plot columns and check the code before F5.
+The picture stores a snapshot. To refresh it, choose Edit Figure > Data,
+reimport the file and choose Apply DATA. Check values before sharing.
+Save to Library keeps a model under My Figures. Use Save PDF for vector
+export when available. Ctrl+F finds text and Ctrl+H replaces it.
 
 EDIT OR COPY
 Select the picture and choose Edit Figure. Change the code, press F5,

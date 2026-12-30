@@ -17,6 +17,8 @@ End Sub
 
 Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     Select Case control.Id
+        Case "pfNativeData": PFFromData
+        Case "pfNativeLibrary": PFLibrary
         Case "pfNativeGallery": PFGallery
         Case "pfNativeDefaults": PFDefaults
         Case "pfNativePlot": PFMatplotlib
@@ -27,6 +29,38 @@ Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     End Select
 End Sub
 
+Public Sub PFFromData()
+    RenderPicture "Data"
+End Sub
+
+Public Sub PFLibrary()
+    RenderPicture "Library"
+End Sub
+
+Private Sub SaveSelection(ByVal cellsRange As Object, ByVal folder As String)
+    Dim values As Variant, r As Long, c As Long, txt As String, output As Object
+    If TypeName(cellsRange) <> "Range" Then Err.Raise 5, , "Select cells first."
+    If cellsRange.Areas.Count <> 1 Or cellsRange.Rows.Count > 1000 Or cellsRange.Columns.Count > 32 Then Err.Raise 5, , "Select one range up to 1,000 rows by 32 columns."
+    If cellsRange.Rows.Count < 2 Or cellsRange.Columns.Count < 2 Then Exit Sub
+    values = cellsRange.Value2
+    Set output = CreateObject("ADODB.Stream")
+    output.Type = 2
+    output.Charset = "utf-8"
+    output.Open
+    For r = 1 To UBound(values, 1)
+        For c = 1 To UBound(values, 2)
+            If IsError(values(r, c)) Then Err.Raise 5, , "Resolve Excel errors before importing."
+            If c > 1 Then output.WriteText vbTab
+            txt = CStr(values(r, c))
+            If VarType(values(r, c)) = vbDouble Then txt = Trim$(Str$(values(r, c)))
+            output.WriteText """" & Replace(txt, """", """""") & """"
+        Next c
+        output.WriteText vbCrLf
+    Next r
+    output.SaveToFile folder & "\selection.tsv", 2
+    output.Close
+End Sub
+
 Public Sub PFGallery()
     RenderPicture "Gallery"
 End Sub
@@ -35,8 +69,8 @@ Public Sub PFDefaults()
     Dim root As String
     On Error GoTo Failed
     root = Environ$("LOCALAPPDATA") & "\PythonFigures\app\"
-    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.3.txt") Then
-        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.3 package first."
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.4.txt") Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.4 package first."
     End If
     CreateObject("WScript.Shell").Run """" & root & "FigureStudio.exe"" --defaults", 1, False
     Exit Sub
@@ -74,7 +108,7 @@ Public Sub PFReplacePNG()
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.3 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.4 - " & Application.Name
 End Function
 
 Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
@@ -207,12 +241,13 @@ Private Sub RenderPicture(ByVal mode As String)
     If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
     End If
-    If Not fs.FileExists(root & "\app\native-editor-1.3.txt") Then
+    If Not fs.FileExists(root & "\app\native-editor-1.4.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the updated native ZIP before editing figures."
     End If
     folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)
     fs.CreateFolder folder
     working = True
+    If mode = "Data" And Not isWord And Not isSlides Then SaveSelection host.Selection, folder
     sourcePath = folder & "\figure.txt"
     If replacing Then RestoreSource oldPic, isSlides, sourcePath
     Set shell = CreateObject("WScript.Shell")

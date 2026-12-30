@@ -56,7 +56,8 @@ partial class Studio : Form {
     readonly Panel canvas=new Panel {AutoScroll=true,BackColor=Color.White};
     readonly CheckBox vector=new CheckBox {Text="Insert as SVG",Checked=true,Enabled=false};
     readonly Button exportSvg;
-    byte[] svg;
+    byte[] svg,pdf;
+    readonly Button exportPdf;
     double zoom=1;
     void ScalePreview(double factor){
         zoom=Math.Max(1,Math.Min(8,factor));
@@ -92,7 +93,7 @@ partial class Studio : Form {
         MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
     void LoadCode(string text){code.Text=text;code.Document.UndoStack.ClearAll();dirty=false;code.Focus();}
     void ResetImage(){
-        image=svg=null;vector.Visible=true;vector.Enabled=exportSvg.Enabled=insert.Enabled=save.Enabled=false;
+        image=svg=pdf=null;exportPdf.Enabled=false;vector.Visible=true;vector.Enabled=exportSvg.Enabled=insert.Enabled=save.Enabled=false;
         if(picture.Image!=null){picture.Image.Dispose();picture.Image=null;}
         log.Text="Press F5 to preview. Only run code you trust. Python runs locally with your account permissions.";
     }
@@ -100,7 +101,7 @@ partial class Studio : Form {
         folder=path;
         preferences=preferences ?? FigureDefaults.Read(FigureDefaults.SettingsPath);
         code.FontSize=preferences.EditorSize;
-        Text="Python Figures 1.3  /  "+(mode=="Replace"?"Edit Figure":mode);
+        Text="Python Figures 1.4  /  "+(mode=="Replace"?"Edit Figure":mode);
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);
         BackColor=Color.FromArgb(241,245,247);
         ClientSize=new Size(1020,640);MinimumSize=new Size(1010,530);StartPosition=FormStartPosition.CenterScreen;
@@ -127,7 +128,16 @@ partial class Studio : Form {
         LabelAt("Style",538,55,53,T|R);Add(style,592,55,185,28,T|R);
         LabelAt("DPI",538,17,36,T|R); Add(dpi,577,18,74,27,T|R);Add(clear,671,17,138,28,T|R);
         run=Btn("Run && Preview  ·  F5",817,14,185,T|R,true);
-        LabelAt("PYTHON",18,55,93);
+        Btn("Find",18,52,76).Click+=delegate{FindText(false);};
+        Btn("Data",240,52,110).Click+=delegate{EditTable(false);};
+        Btn("Parameters",18,90,128,T|L,true).Click+=delegate{EditTable(true);};
+        Btn("My Figures",154,90,118).Click+=delegate{TryIO(OpenModel);};
+        Btn("Save to Library",280,90,147).Click+=delegate{TryIO(SaveModel);};
+        Btn("Replace",435,90,83).Click+=delegate{FindText(true);};
+        LabelAt("PREVIEW",538,93,115,T|R);
+        Btn("Format code",694,90,145,T|R).Click+=delegate{TryIO(FormatCode);};
+        var theme=Btn("Dark code",848,90,154,T|R);
+        theme.Click+=delegate{ToggleTheme(theme);};
         Btn("Copy Code",115,52,116).Click+=delegate {TryIO(()=>CopyText(code.Text));};
         Btn("A−",360,52,46).Click+=delegate {ScaleCode(-2);};
         Btn("100%",410,52,58).Click+=delegate {ScaleCode(0);};
@@ -139,7 +149,12 @@ partial class Studio : Form {
         code.Options.IndentationSize=4;
         code.Options.EnableHyperlinks=false;
         code.Options.EnableEmailHyperlinks=false;
+        code.TextArea.IndentationStrategy=new PythonIndent();
         code.PreviewKeyDown+=(s,e)=>{
+            if((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control)!=0 &&
+               (e.Key==System.Windows.Input.Key.F||e.Key==System.Windows.Input.Key.H)){
+                e.Handled=true;if(active==null)FindText(e.Key==System.Windows.Input.Key.H);
+            }
             if(e.Key==System.Windows.Input.Key.F1){e.Handled=true;TryIO(OpenHelp);}
             if(e.Key==System.Windows.Input.Key.F5){e.Handled=true;if(active==null)run.PerformClick();}
         };
@@ -149,14 +164,28 @@ partial class Studio : Form {
             }
         };
         var host=new System.Windows.Forms.Integration.ElementHost {Child=code};
-        Add(host,18,94,500,379,LR|T|B);
-        Add(canvas,538,94,464,379,T|R|B);
+        var split=new SplitContainer{BackColor=BackColor,SplitterWidth=12};
+        Add(split,18,132,984,341,LR|T|B);
+        split.Panel1MinSize=240;split.Panel2MinSize=220;split.SplitterDistance=500;
+        split.Panel1.Controls.Add(host);split.Panel2.Controls.Add(canvas);
+        host.Dock=canvas.Dock=DockStyle.Fill;
+        split.Paint+=(s,e)=>{
+            Rectangle bar=split.SplitterRectangle;
+            using(var pen=new Pen(Color.Silver,3))
+                e.Graphics.DrawLine(pen,bar.Left+bar.Width/2,bar.Height/2-23,bar.Left+bar.Width/2,bar.Height/2+23);
+        };
         canvas.Controls.Add(picture);
         canvas.SizeChanged+=delegate {ScalePreview(zoom);};
         ScalePreview(1);
         Add(log,18,488,984,80,LR|B);
         Add(vector,18,588,180,30,L|B);
-        Btn("Help  ·  F1",300,586,120,R|B).Click+=delegate {TryIO(OpenHelp);};
+        exportPdf=Btn("Save PDF",312,586,115,R|B);
+        exportPdf.Click+=delegate {
+            using(var d=new SaveFileDialog{Filter="PDF document|*.pdf",FileName="figure.pdf"}){
+                if(d.ShowDialog()==DialogResult.OK)TryIO(()=>File.WriteAllBytes(d.FileName,pdf));
+            }
+        };
+        Btn("Help · F1",200,586,103,R|B).Click+=delegate {TryIO(OpenHelp);};
         exportSvg=Btn("Save SVG",436,586,120,R|B);
         exportSvg.Click+=delegate {
             using(var d=new SaveFileDialog{Filter="SVG image|*.svg",FileName="figure.svg"}){
@@ -188,27 +217,44 @@ partial class Studio : Form {
             if(e.KeyCode==Keys.F1){e.SuppressKeyPress=true;TryIO(OpenHelp);}
             if(e.KeyCode==Keys.F5){e.SuppressKeyPress=true;if(active==null)run.PerformClick();}};
         FormClosing+=(s,e)=>{if(active!=null){Stop();e.Cancel=true;}else if(DialogResult!=DialogResult.OK && !Discard())e.Cancel=true;};
+        ResetImage();
         if(mode=="Replace"){
             string data=Path.Combine(folder,"figure.txt");
             if(File.Exists(data)){
-                var fields=File.ReadAllText(data).Split(new[]{'\n'},3);
-                int resolution;
-                if(fields.Length!=3 || !int.TryParse(fields[0],out resolution) || resolution<72 || resolution>600 ||
-                   (fields[1]!="0" && fields[1]!="1") || fields[2].Contains("\0"))
-                    throw new InvalidDataException("Invalid embedded Python figure.");
-                var options=new FigureDefaults{Dpi=resolution,Transparent=fields[1]=="1"};
-                string script=ReadScript(fields[2],options);
-                ApplyOptions(options);
-                LoadCode(script);
-                log.Text="Review the embedded code before pressing F5. Only run code you trust.";
+                Restore(File.ReadAllText(data));
             }else{
                 log.Text="No embedded Python found. Open a .py file or paste code, then press F5 and Update Figure to embed it.";
             }
         }else{
             ApplyOptions(preferences);
-            LoadCode(Example(mode));
+            if(mode=="Data"){
+                LoadCode("");
+                Shown+=delegate{
+                    string file=Path.Combine(folder,"selection.tsv");
+                    EditTable(false,File.Exists(file)?file:null);
+                };
+            }else if(mode=="Library")Restore(File.ReadAllText(Path.Combine(folder,"model.txt")));
+            else LoadCode(Example(mode));
         }
         Shown+=delegate {code.Focus();if(mode!="Replace")code.SelectAll();};
+    }
+    internal static string PythonPath(){return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                                   "PythonFigures","python313","python.exe");}
+    internal static string Decode(string text,FigureDefaults options){
+        var fields=text.Split(new[]{'\n'},3);
+        int resolution;
+        if(fields.Length!=3 || !int.TryParse(fields[0],out resolution) || resolution<72 || resolution>600 ||
+           (fields[1]!="0" && fields[1]!="1") || fields[2].Contains("\0"))
+            throw new InvalidDataException("Invalid embedded Python figure.");
+        options.Dpi=resolution;options.Transparent=fields[1]=="1";
+        return ReadScript(fields[2],options);
+    }
+    void Restore(string text){
+        var options=new FigureDefaults();
+        string script=Decode(text,options);
+        ApplyOptions(options);
+        LoadCode(script);
+        log.Text="Review the embedded code before pressing F5. Only run code you trust.";
     }
     static void OpenHelp(){
         string path=Path.Combine(AppDir,"Help.html");
@@ -220,8 +266,7 @@ partial class Studio : Form {
     async Task Generate(){
         ResetImage();
         string job=Path.Combine(folder,Guid.NewGuid().ToString("N"));
-        string python=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                   "PythonFigures","python313","python.exe");
+        string python=PythonPath();
         try{
             Directory.CreateDirectory(job);
             File.WriteAllText(Path.Combine(job,"source.py"),code.Text);
@@ -244,16 +289,19 @@ partial class Studio : Form {
                 image=result;
                 string svgPath=Path.Combine(job,"result.svg");
                 if(File.Exists(svgPath))svg=File.ReadAllBytes(svgPath);
+                string pdfPath=Path.Combine(job,"result.pdf");
+                if(File.Exists(pdfPath))pdf=File.ReadAllBytes(pdfPath);
                 ScalePreview(1);
-                log.Text=picture.Image.Width+" × "+picture.Image.Height+(svg==null?" px  ·  PNG only":" px  ·  SVG available")+"  ·  The document will include your Python code. Remove secrets before sharing.\r\n"+output+error;
+                log.Text=picture.Image.Width+" × "+picture.Image.Height+(svg==null?" px  ·  PNG only":" px  ·  SVG available")+"  ·  The document includes code and embedded data. Remove secrets before sharing.\r\n"+output+error;
             }
         }catch(Exception ex){
             log.Text=ex.Message.Replace("\r\n","\n").Replace("\n","\r\n");
-            log.SelectionStart=log.TextLength;log.ScrollToCaret();
+            log.SelectionStart=log.TextLength;log.ScrollToCaret();ShowErrorLine(ex.Message);
         }finally{
             active=null;run.Text="Run && Preview  ·  F5";code.IsReadOnly=false;style.Enabled=dpi.Enabled=clear.Enabled=true;
             foreach(Control item in Controls)if(item is Button)item.Enabled=true;
             vector.Visible=image==null || svg!=null;
+            exportPdf.Enabled=pdf!=null;
             vector.Enabled=exportSvg.Enabled=svg!=null;
             insert.Enabled=save.Enabled=image!=null;
         }
@@ -282,7 +330,12 @@ partial class Studio : Form {
                     if(gallery.ShowDialog()!=DialogResult.OK)return 1;
                     mode=gallery.Selection;
                 }
-            }else if(mode!="Matplotlib" && mode!="Schemdraw" && mode!="Replace")return 2;
+            }else if(mode=="Library"){
+                using(var library=new FigureLibrary()){
+                    if(library.ShowDialog()!=DialogResult.OK)return 1;
+                    File.WriteAllText(Path.Combine(args[0],"model.txt"),library.Selection);
+                }
+            }else if(mode!="Data" && mode!="Matplotlib" && mode!="Schemdraw" && mode!="Replace")return 2;
             using(var editor=new Studio(args[0],mode))return editor.ShowDialog()==DialogResult.OK?0:1;}
         catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");return 1;}
     }

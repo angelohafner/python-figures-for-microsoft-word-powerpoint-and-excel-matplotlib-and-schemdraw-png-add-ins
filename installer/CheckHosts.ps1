@@ -19,8 +19,8 @@ try{
  (Get-Content "$PSScriptRoot\Studio.local.cs" -Raw -Encoding UTF8).Replace('Path.GetFullPath(Path.Combine(AppDir,"..","Python","python.exe"))','@"'+$root+'\Python\python.exe"')|Set-Content TestStudio.cs -Encoding UTF8
  Copy-Item "$root\Figures\ICSharpCode.AvalonEdit.dll" app
 $wpf="$env:windir\Microsoft.NET\Framework64\v4.0.30319\WPF"
-$editorRefs=@("/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:app\ICSharpCode.AvalonEdit.dll")
- & $compiler @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe TestStudio.cs "$Figures\Gallery.cs" "$Figures\CheckStudio.cs"
+$editorRefs=@("/r:System.Web.Extensions.dll","/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:app\ICSharpCode.AvalonEdit.dll")
+ & $compiler @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe TestStudio.cs "$Figures\Gallery.cs" "$Figures\Workspace.cs" "$Figures\Library.cs" "$Figures\CheckStudio.cs"
  if($LASTEXITCODE){throw 'Compile editor test'}
  & $compiler /nologo /codepage:65001 /out:TestFigures.exe "$Figures\Office.cs" "$Figures\CheckOffice.cs"
  if($LASTEXITCODE){throw 'Compile Python test'}

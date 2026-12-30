@@ -26,7 +26,25 @@ internal sealed class ExampleGallery : Form {
         new Sample("Harmonics","Harmonic spectrum","Power","THD harmonic distortion harmônicas"),
         new Sample("Calibration","Sensor calibration","Data","linear regression fit scatter calibração"),
         new Sample("Histogram","Resistance histogram","Data","statistics distribution measurements histograma"),
-        new Sample("Contour","Temperature map","Data","field contour thermal heatmap temperatura")
+        new Sample("Contour","Temperature map","Data","field contour thermal heatmap temperatura"),
+        new Sample("Nyquist","Nyquist plot","Control","frequency stability estabilidade"),
+        new Sample("RootLocus","Root locus","Control","poles lugar raízes"),
+        new Sample("PowerTriangle","Power triangle","Power","potência ativa reativa fator"),
+        new Sample("Magnetization","Magnetization loop","Power","hysteresis magnetic histerese"),
+        new Sample("Saturation","Transformer saturation","Power","saturação transformador"),
+        new Sample("RLC","Series RLC transient","Circuits","transitório amortecimento"),
+        new Sample("Fault","Asymmetric fault current","Power","curto circuito assimétrico"),
+        new Sample("Sequence","Symmetrical components","Power","sequência componentes simétricas"),
+        new Sample("Fourier","Fourier spectrum","Data","FFT frequência espectro"),
+        new Sample("Park","Clarke and Park transforms","Power","alpha beta dq transformadas"),
+        new Sample("SPWM","Bipolar SPWM inverter","Power","inversor modulação"),
+        new Sample("Overcurrent","Overcurrent relay curves","Power","sobrecorrente relé proteção"),
+        new Sample("SingleLine","Single-line diagram","Circuits","diagrama unifilar"),
+        new Sample("Rectifier","Three-phase bridge rectifier","Circuits","retificador trifásico"),
+        new Sample("Converters","Buck and boost converters","Circuits","conversor elevador abaixador"),
+        new Sample("Motor","Induction motor torque","Power","motor indução torque"),
+        new Sample("Surface","3D surface","Data","superfície três dimensões"),
+        new Sample("Measurements","Measurement table","Data","csv excel dados medições")
     };
     static readonly Color Ink=Color.FromArgb(22,54,70), Teal=Color.FromArgb(0,102,100);
     readonly FlowLayoutPanel list=new FlowLayoutPanel {AutoScroll=true,WrapContents=true,TabIndex=2};
@@ -74,7 +92,7 @@ internal sealed class ExampleGallery : Form {
         }
     }
     public ExampleGallery(string folder){
-        Text="Python Figures 1.3  /  Gallery";
+        Text="Python Figures 1.4  /  Gallery";
         Font=new Font("Segoe UI",10);ForeColor=Ink;BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
@@ -185,7 +203,7 @@ internal sealed class DefaultsDialog : Form {
         c.SetBounds(x,y,w,h);Controls.Add(c);
     }
     public DefaultsDialog(FigureDefaults current){
-        Text="Python Figures 1.3  /  Defaults";
+        Text="Python Figures 1.4  /  Defaults";
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=MinimizeBox=false;ClientSize=new Size(500,435);

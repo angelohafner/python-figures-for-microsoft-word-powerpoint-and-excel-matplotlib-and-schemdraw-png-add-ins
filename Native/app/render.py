@@ -76,6 +76,39 @@ def gray_svg(data):
     return re.sub(rb'(data:image/png;base64,)([a-zA-Z0-9+/=\s]+)', raster, data)
 
 
+def pdf_bytes(fig, opts):
+    # Render from the same figure while it still exists, including explicit savefig/close.
+    from matplotlib.backends.backend_pdf import RendererPdf
+    import numpy as np
+    check, draw = RendererPdf.check_gc, RendererPdf.draw_image
+
+    def gray(c):
+        if c is None:
+            return None
+        value = .299*c[0] + .587*c[1] + .114*c[2]
+        return (value, value, value) + tuple(c[3:])
+
+    def gray_context(self, gc, fillcolor=None):
+        new = self.new_gc()
+        new.copy_properties(gc)
+        if gc.get_rgb() is not None:
+            new.set_foreground(gray(gc.get_rgb()), isRGBA=True)
+        check(self, new, gray(fillcolor))
+
+    def gray_image(self, gc, x, y, im, *args, **kwargs):
+        pixels = np.asarray(gray_pixels(Image.fromarray(im)))
+        draw(self, gc, x, y, pixels, *args, **kwargs)
+
+    stream = BytesIO()
+    try:
+        if style == "grayscale":
+            RendererPdf.check_gc, RendererPdf.draw_image = gray_context, gray_image
+        save_figure(fig, stream, format="pdf", **opts)
+        return stream.getvalue()
+    finally:
+        RendererPdf.check_gc, RendererPdf.draw_image = check, draw
+
+
 def save_pair(fig, fname, *args, **kwargs):
     result = save_figure(fig, fname, *args, **kwargs)
     if isinstance(fname, (str, os.PathLike)):
@@ -90,7 +123,11 @@ def save_pair(fig, fname, *args, **kwargs):
                 svg = stream.getvalue()
                 if style == "grayscale":
                     svg = gray_svg(svg)
-                vectors[path] = (sha256(path.read_bytes()).digest(), svg)
+                vectors[path] = (sha256(path.read_bytes()).digest(), svg, None)
+                try:
+                    vectors[path] = (vectors[path][0], svg, pdf_bytes(fig, opts))
+                except Exception as error:
+                    print("PDF unavailable:", error, file=sys.stderr)
             except Exception as error:
                 print("SVG unavailable:", error, file=sys.stderr)
     return result
@@ -118,6 +155,8 @@ if not output.exists():
 pair = vectors.get(output.resolve())
 if pair and pair[0] == sha256(output.read_bytes()).digest():
     (job / "result.svg").write_bytes(pair[1])
+    if pair[2]:
+        (job / "result.pdf").write_bytes(pair[2])
 
 with Image.open(output, formats=["PNG"]) as image:
     if image.width * image.height > 40000000:

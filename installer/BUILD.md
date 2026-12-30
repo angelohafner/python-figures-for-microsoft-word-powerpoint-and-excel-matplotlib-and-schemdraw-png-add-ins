@@ -9,11 +9,13 @@ Use Windows x64, Windows PowerShell or PowerShell 7, the .NET Framework 4.8 comp
 .\Build.ps1 -Iguana C:\src\Iguana -Figures C:\src\Figures -ISCC 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
 ~~~
 
-The output is dist\Office-Addins-Setup.exe. The build compiles a suite-specific FigureStudio.exe to use the adjacent private Python runtime. It embeds both COM add-ins, both editors, 12 Python scripts with PNG thumbnails, the RC tutorial files, Guide.txt and the bilingual offline guide from the Python Figures app/Help.html file. FigureStudio uses AvalonEdit 6.3.1.120 for .NET Framework 4.6.2. Its DLL and MIT license are included in the Python Figures app folder. The packages.lock file lists names, source URLs, SHA-256 hashes and uncompressed sizes. Setup verifies downloads before extraction. A new release of the PDF tools may require updating the path in Suite.iss.
+The output is dist\Office-Addins-Setup.exe. The build compiles a suite-specific FigureStudio.exe to use the adjacent private Python runtime. It embeds both COM add-ins, both editors, 30 Python scripts with PNG thumbnails, the RC tutorial files, Guide.txt and the bilingual offline guide from the Python Figures app/Help.html file. FigureStudio uses AvalonEdit 6.3.1.120 for .NET Framework 4.6.2. Its DLL and MIT license are included in the Python Figures app folder. The packages.lock file lists names, source URLs, SHA-256 hashes and uncompressed sizes. Setup verifies downloads before extraction. A new release of the PDF tools may require updating the path in Suite.iss.
 
 ## Testing
 
-In the Python Figures repository, run `python check_gallery.py` with the rendering dependencies installed. This checks all 12 examples with the five styles, including the PNG and SVG output for each combination.
+Run `python check_tools.py` in the Python Figures source folder to verify the CSV, Excel and parameter tools.
+
+In the Python Figures repository, run `python check_gallery.py` with the rendering dependencies installed. This checks all 30 examples with the five styles, including the PNG, SVG and PDF output for each combination.
 
 Add -Sandbox to the build command to generate a separate test installer with isolated Office registry entries. Run it and then use the following command from this directory.
 

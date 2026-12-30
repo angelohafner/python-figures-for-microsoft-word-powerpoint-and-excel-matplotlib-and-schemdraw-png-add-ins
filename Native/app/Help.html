@@ -13,7 +13,7 @@ header{position:sticky;top:0;background:#123648;color:white;z-index:2}
 button{cursor:pointer;background:#fff;color:#006863;font:600 14px "Segoe UI",sans-serif;border:1px solid #bad9d6;border-radius:6px;padding:7px 12px}
 .bar button{margin-left:auto;background:transparent;color:white;border-color:#73949f}
 button:hover{background:#dcf4f1;color:#124f52}
-aside{width:22%;position:sticky;top:104px;align-self:flex-start}
+aside{width:22%;position:sticky;top:104px;align-self:flex-start;max-height:calc(100vh - 118px);overflow:auto}
 nav{display:grid;gap:4px;margin:12px 0 25px}
 nav a{color:#35576a;padding:8px 12px;text-decoration:none;border-left:3px solid transparent}
 nav a:hover,nav a.current{color:#006761;background:#e7f6f3;border-color:#008b83}
@@ -31,29 +31,47 @@ th{background:#e7f6f3}td:first-child{width:29%;font-weight:600}
 pre{padding:18px;background:#123648;color:#e9fafa;overflow:auto;border-radius:8px;font:15px/1.58 Consolas,monospace}
 h3 button{float:right;margin-top:-4px}
 footer{margin-top:34px;font-size:14px;color:#57727f}
-@media(max-width:760px){main{display:block}aside{position:static;width:100%;padding-top:20px}nav{display:flex;overflow:auto;margin-bottom:8px}nav a{white-space:nowrap}aside strong,.bar small,aside button{display:none}article{padding-top:10px}td,th{padding:7px}header .bar{font-size:17px}}
+@media(max-width:760px){main{display:block}aside{max-height:none;position:static;width:100%;padding-top:20px}nav{display:flex;overflow:auto;margin-bottom:8px}nav a{white-space:nowrap}aside strong,.bar small,aside button{display:none}article{padding-top:10px}td,th{padding:7px}header .bar{font-size:17px}}
 @media print{header,aside,button{display:none}main{display:block}article{padding:0}table,pre,li{break-inside:avoid}pre{color:#123648;white-space:pre-wrap}h2,h3{break-after:avoid}}
 </style>
 </head>
 <body>
 <header><div class="bar">
 <svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true"><path d="M3 3V30H34" fill="none" stroke="#a5cccc" stroke-width="2"/><path d="M4 29Q9 5 32 5" fill="none" stroke="#54d6bf" stroke-width="3"/><circle cx="14" cy="12" r="3.4" fill="#ffc167"/></svg>
-Python Figures <small>1.3 · COM &amp; VBA</small>
+Python Figures <small>1.4 · COM &amp; VBA</small>
 <button id="language" type="button">Português</button></div></header>
 <main><aside><strong data-en="Offline guide" data-pt="Guia offline"></strong><nav></nav>
 <button id="print" data-en="Print / PDF" data-pt="Imprimir / PDF"></button></aside>
 <article lang="en">
 <section data-topic="start" data-label="First figure">
 <em>Word · PowerPoint · Excel</em><h1>Create an editable figure</h1>
+<p class="note"><b>Do I need to install Python?</b> The COM installer and the VBA helper <b>PrepareEditor.cmd</b> each set up a private Python environment with NumPy, Matplotlib, Schemdraw and Pillow. Setup needs internet access. No manual Python installation is required for the gallery. Other scripts may need extra packages in the environment used by your edition. Anyone can view a saved picture without Python.</p>
 <p>Try the built-in capacitor plot. Its Python code stays with the picture when you save the Office file.</p>
 <ol><li>Place the cursor in Word, select a PowerPoint slide or click an Excel cell.</li>
 <li>Choose <b>Python Figures → Matplotlib</b>. Review the script, then press <kbd>F5</kbd> or click <b>Run &amp; Preview</b>.</li>
 <li>Look for a curve rising toward 5 V. Choose <b>Insert Figure</b>, drag a corner handle to resize it and save the file.</li></ol>
 <p class="note"><b>Before running code</b> · Python uses your Windows account permissions. Review scripts from others before pressing F5. Opening a document or copying code does not run Python.</p>
 </section>
+<section data-topic="data" data-label="Excel, CSV &amp; parameters">
+<h2>Make a chart from a table</h2>
+<ol><li>In Excel, select one rectangular range including the headings. Choose <b>Python Figures → From Data</b>. In Word or PowerPoint, select <b>From Data → Import CSV / Excel</b> or <b>Paste table</b>.</li>
+<li>Review the cells. Put X in the first column and a numeric series in each other column. Click <b>Plot columns</b> to generate a new script. Review it, press <kbd>F5</kbd> and choose <b>Insert Figure</b>.</li>
+<li>Select the picture and use <b>Edit Figure → Data</b> to edit values or reimport the source. Choose <b>Apply DATA</b> to keep the rest of the script. Preview and update the picture.</li></ol>
+<p>Try <b>Gallery → Measurement table</b>. The Python list <code>DATA</code> includes headings in <code>DATA[0]</code> and values in <code>DATA[1:]</code>. Custom scripts must use this list for changes to affect the plot. Applying a table alone does not rewrite your plotting logic.</p>
+<p>Use CSV, TSV, XLSX or XLSM. Import reads stored cell values. It does not run workbook macros, recalculate formulas or maintain a live file link. Excel dates may appear as serial numbers. Recalculate and save first. For large sheets, select a smaller range. Use at most 1,000 rows including headings, 32 columns and 18,000 bytes of generated table code.</p>
+<p class="note">The picture, copied code, saved script and exported library can all contain the imported values. Review the data before sharing. Files referenced by your own Python code are separate.</p>
+<h3>Adjust a parameter</h3><p>Use <b>Parameters</b> for numeric assignments outside functions and loops, such as <code>R = 1000 # Resistance [Ω]</code>. The comment describes the unit. Enter a value such as <code>100e-6</code> for 100 µF in farads. Formulas stay in the code. <b>Apply changes</b> edits the code. <b>Apply + preview</b> also runs it.</p>
+</section>
+<section data-topic="library" data-label="My Figures &amp; PDF">
+<h2>Keep your own templates</h2>
+<p>After previewing a figure, choose <b>Save to Library</b> and enter a name and description. Open <b>My Figures</b> to search saved models, mark favorites or sort by recent use. Each model stores a preview, Python code, embedded values and settings. Update an Office picture separately with <b>Update Figure</b>.</p>
+<p>Both editions share <code>%LOCALAPPDATA%\PythonFigures\Library</code>. <b>Export ZIP</b> includes all models. <b>Import ZIP</b> adds copies. Check the source before running a shared model.</p>
+<p><b>Save PDF</b> exports a vector PDF from a compatible plot. Images inside a plot stay rasterized. Bitmap-only scripts offer PNG. Keep the Office file to edit again.</p>
+<h3>Editor</h3><p><b>Dark code</b> toggles the code theme. <b>Format code</b> expands indentation tabs and trims trailing spaces while checking the syntax tree. Drag the divider to resize the code and preview. Use <kbd>Ctrl+F</kbd> and <kbd>Ctrl+H</kbd> for case-sensitive search and replacement. Indentation follows the previous line and adds four spaces after a colon. On failure the editor selects the line reported for your script when available.</p>
+</section>
 <section data-topic="gallery" data-label="Gallery &amp; styles">
 <h2>Start from an example</h2>
-<p>Open <b>Python Figures → Gallery</b> in Office or choose <b>Gallery</b> in the editor. Filter the 12 previews by Circuits, Control, Power or Data. Try searching for <code>Bode</code> and select <b>Bode plot</b>. The editor opens the script for review.</p>
+<p>Open <b>Python Figures → Gallery</b> in Office or choose <b>Gallery</b> in the editor. Filter the 30 previews by Circuits, Control, Power or Data. Try searching for <code>Bode</code> and select <b>Bode plot</b>. The editor opens the script for review.</p>
 <p>Choose a <b>Style</b> and press <kbd>F5</kbd>. Try <b>Slides</b>, then switch to <b>Journal</b> and press <kbd>F5</kbd> again. Compare the labels and line widths before inserting the plot.</p>
 <table><tr><th>Style</th><th>Appearance</th></tr>
 <tr><td>Original</td><td>Uses the script and library defaults.</td></tr>
@@ -64,16 +82,16 @@ Python Figures <small>1.3 · COM &amp; VBA</small>
 <p>Explicit formatting in Python can override style defaults. Grayscale also converts the rendered colors. These presets are visual starting points. Check any publication requirements separately.</p>
 <h3>Set defaults once</h3>
 <p>Open <b>Defaults</b> to choose the style, DPI, transparency, SVG preference and editor text size. Click <b>Save defaults</b>. To start over, click <b>Reset</b> and save. COM and VBA share these settings across all three apps for your Windows account.</p>
-<p><b>Edit Figure</b> restores the picture’s own settings. Copying the picture to a different computer carries the style and output preference with the code. Use version 1.3 there to apply them. <b>Copy Python Code</b> and <b>Save .py</b> give you the script alone.</p>
+<p><b>Edit Figure</b> restores the picture’s own settings. Copying the picture to a different computer carries the style and output preference with the code. Use version 1.3 or later there to apply them. <b>Copy Python Code</b> and <b>Save .py</b> include the DATA list in the script.</p>
 </section>
 <section data-topic="edit" data-label="Edit &amp; resize">
-<h2>Edit the capacitor plot</h2><ol><li>Reopen the file, select the picture and choose <b>Python Figures → Edit Figure</b>.</li><li>Change <code>R, C = 1000, 100e-6</code> to <code>R, C = 2000, 100e-6</code>. Change the fixed label from <code>100 ms</code> to <code>200 ms</code>.</li><li>Press <kbd>F5</kbd>. The time constant doubles and the horizontal axis now ends at 1 s. Choose <b>Update Figure</b> and save.</li></ol><p>Resize in Office. An update keeps the current width and adjusts the height. Check animations and links after replacing a picture.</p>
+<h2>Edit the capacitor plot</h2><ol><li>Reopen the file, select the picture and choose <b>Python Figures → Edit Figure</b>.</li><li>Choose <b>Parameters</b>, set R to 2000 and select <b>Apply changes</b>. For an older example, also correct the fixed label to 200 ms if necessary.</li><li>Press <kbd>F5</kbd>. The time constant doubles and the horizontal axis now ends at 1 s. Choose <b>Update Figure</b> and save.</li></ol><p>Resize in Office. An update keeps the current width and adjusts the height. Check animations and links after replacing a picture.</p>
 </section>
 <section data-topic="copy" data-label="Copy &amp; share">
 <h2>Copy the picture or just the code</h2><p>Both COM and VBA read the same embedded script. Each pasted picture is independent. Use <kbd>Ctrl+C</kbd> and standard <kbd>Ctrl+V</kbd> in either direction between all three apps.</p><table><tr><th>Application</th><th>Select and paste</th></tr><tr><td>Word</td><td>Use <b>In Line with Text</b>. Place the cursor where the copy belongs.</td></tr><tr><td>PowerPoint</td><td>Select a single picture, then paste on the destination slide.</td></tr><tr><td>Excel</td><td>Select the picture border, not the cells. Click a destination cell before pasting.</td></tr></table><p>Choose <b>Copy Python Code</b> on the ribbon to copy the saved script. <b>Copy Code</b> inside the editor includes unsaved changes. Neither command runs the script.</p><p>Remove secrets before sharing. Recipients can recover the code. Send external data separately and make sure required packages are available.</p>
 </section>
 <section data-topic="formats" data-label="SVG, PNG &amp; Python">
-<h2>Choose a format</h2><table><tr><th>Goal</th><th>What to choose</th></tr><tr><td>Scale a diagram</td><td>Keep <b>Insert as SVG</b> selected. Lines and text stay sharp. Raster layers still have a fixed resolution.</td></tr><tr><td>Use pixels</td><td>Clear <b>Insert as SVG</b> to use PNG. Start at 300 DPI. Turn on <b>Transparent</b> for a colored slide.</td></tr><tr><td>Send an image</td><td>Use <b>Save SVG</b> or <b>Save PNG</b>. Keep the Office file for future edits.</td></tr><tr><td>Reuse a script</td><td>Use <b>Save .py</b> and <b>Open .py</b>. A separate file is optional.</td></tr></table><p>After changing DPI, transparency or code, press F5 again. Preview zoom does not change the inserted size.</p>
+<h2>Choose a format</h2><table><tr><th>Goal</th><th>What to choose</th></tr><tr><td>Scale a diagram</td><td>Keep <b>Insert as SVG</b> selected. Lines and text stay sharp. Raster layers still have a fixed resolution.</td></tr><tr><td>Use pixels</td><td>Clear <b>Insert as SVG</b> to use PNG. Start at 300 DPI. Turn on <b>Transparent</b> for a colored slide.</td></tr><tr><td>Send an image</td><td>Use <b>Save PDF</b>, <b>Save SVG</b> or <b>Save PNG</b>. Keep the Office file for future edits.</td></tr><tr><td>Reuse a script</td><td>Use <b>Save .py</b> and <b>Open .py</b>. A separate file is optional.</td></tr></table><p>After changing DPI, transparency or code, press F5 again. Preview zoom does not change the inserted size.</p>
 </section>
 <section data-topic="examples" data-label="Examples">
 <h2>Try a short script</h2><p>Copy one example, replace the code in the editor and press F5. The first produces a line plot. The second draws a resistor and capacitor.</p>
@@ -93,19 +111,36 @@ d.save(OUTPUT, dpi=DPI, transparent=TRANSPARENT)</pre>
 </section>
 <section data-topic="fix" data-label="Troubleshooting">
 <h2>Troubleshooting</h2><h3>The tab is missing</h3><p>Restart Office. For COM, check <b>File → Options → Add-ins → COM Add-ins → Go</b>. For VBA, rerun <b>PrepareEditor.cmd</b> from the extracted package and load the correct add-in (.dotm, .ppam or .xlam). The VBA tab hides when COM is active.</p><h3>Edit Figure cannot find the script</h3><p>Try the original picture. An older PowerPoint figure may need one update before copying. Avoid screenshots, bitmap paste and clearing the picture title. If no script was embedded, open the original .py file or paste the source once, preview and update.</p><h3>SVG is unavailable</h3><p>Check whether the script outputs only a bitmap. Try the built-in Matplotlib example. Exporting a raster image does not create vector paths.</p><h3>The preview fails</h3><p>Read the last line of the error and check the reported line number. Use absolute paths for data. The private Python runtime can differ from your system Python. For large figures reduce DPI or canvas size. The preview limit is 40 megapixels and the time limit is 120 seconds.</p>
-</section><footer>Python Figures 1.3 · Offline help · <a href="#start">Back to top</a></footer></article>
+</section><footer>Python Figures 1.4 · Offline help · <a href="#start">Back to top</a></footer></article>
 <article lang="pt-BR">
 <section data-topic="start" data-label="Primeira figura">
 <em>Word · PowerPoint · Excel</em><h1>Crie uma figura editável</h1>
+<p class="note"><b>Preciso instalar o Python?</b> O instalador COM e o <b>PrepareEditor.cmd</b> da edição VBA preparam automaticamente seus ambientes de Python com NumPy, Matplotlib, Schemdraw e Pillow. A instalação requer internet. Os exemplos da galeria dispensam instalação manual. Scripts próprios podem exigir bibliotecas adicionais no ambiente da edição em uso. Para visualizar a figura salva, basta abrir o arquivo do Office.</p>
 <p>Experimente o gráfico de carga de um capacitor. Ao salvar o arquivo do Office, você guarda o código Python junto com a figura.</p>
 <ol><li>Posicione o cursor no Word, selecione um slide no PowerPoint ou clique em uma célula no Excel.</li>
 <li>Escolha <b>Python Figures → Matplotlib</b>. Leia o script e pressione <kbd>F5</kbd> ou clique em <b>Run &amp; Preview</b>.</li>
 <li>Confira se a curva se aproxima de 5 V. Clique em <b>Insert Figure</b>, arraste uma alça de canto para redimensionar a figura e salve o arquivo.</li></ol>
 <p class="note"><b>Antes de executar</b> · O Python usa as permissões da sua conta do Windows. Revise scripts recebidos de terceiros antes de pressionar F5. Abrir um documento ou copiar o código não executa o script.</p>
 </section>
+<section data-topic="data" data-label="Excel, CSV e parâmetros">
+<h2>Gere um gráfico a partir de uma tabela</h2>
+<ol><li>No Excel, selecione um intervalo retangular com os cabeçalhos e clique em <b>Python Figures → From Data</b>. No Word ou PowerPoint, use <b>From Data → Import CSV / Excel</b> ou <b>Paste table</b>.</li>
+<li>Confira os valores. Coloque X na primeira coluna e uma série numérica em cada uma das demais. Clique em <b>Plot columns</b> para gerar um novo script. Revise o código, pressione <kbd>F5</kbd> e clique em <b>Insert Figure</b>.</li>
+<li>Para atualizar, selecione a imagem, abra <b>Edit Figure → Data</b> e edite os valores ou importe o arquivo novamente. Clique em <b>Apply DATA</b> para manter o restante do código. Gere a prévia e clique em <b>Update Figure</b>.</li></ol>
+<p>Experimente <b>Gallery → Measurement table</b>. A lista Python <code>DATA</code> guarda os cabeçalhos em <code>DATA[0]</code> e os valores em <code>DATA[1:]</code>. Se usar um script próprio, faça o gráfico ler essa lista. O comando <b>Apply DATA</b> atualiza somente a tabela.</p>
+<p>Use CSV, TSV, XLSX ou XLSM. A importação lê valores gravados. Não executa macros, não recalcula fórmulas e não cria um vínculo automático com o arquivo. Datas podem aparecer como números de série do Excel. Recalcule e salve antes de importar. Para planilhas grandes, selecione um intervalo menor. Os limites são 1.000 linhas incluindo cabeçalhos, 32 colunas e 18.000 bytes de código da tabela.</p>
+<p class="note">A figura, o código copiado, o arquivo .py e a biblioteca exportada podem conter os valores importados. Revise os dados antes de compartilhar. Arquivos lidos diretamente pelo seu script continuam externos.</p>
+<h3>Ajuste um parâmetro</h3><p><b>Parameters</b> reconhece atribuições numéricas fora de funções e laços, como <code>R = 1000 # Resistência [Ω]</code>. O comentário indica a unidade. Para 100 µF em farads, digite <code>100e-6</code>. As fórmulas permanecem no código. <b>Apply changes</b> altera o script. <b>Apply + preview</b> também o executa.</p>
+</section>
+<section data-topic="library" data-label="Biblioteca e PDF">
+<h2>Crie sua biblioteca</h2><p>Depois da prévia, clique em <b>Save to Library</b> e informe o nome e a descrição. Em <b>My Figures</b>, busque modelos salvos, marque favoritos ou ordene pelo uso recente. Cada modelo guarda a prévia, o código, os dados incorporados e as configurações. Para alterar a imagem no Office, clique em <b>Update Figure</b>.</p>
+<p>As duas edições usam <code>%LOCALAPPDATA%\PythonFigures\Library</code>. <b>Export ZIP</b> inclui todos os modelos. <b>Import ZIP</b> adiciona cópias. Revise o código antes de executar um modelo recebido.</p>
+<p><b>Save PDF</b> exporta um PDF vetorial quando o gráfico permite. Fotografias continuam formadas por pixels. Scripts que só geram bitmaps oferecem PNG. Guarde o arquivo do Office para voltar a editar.</p>
+<h3>Editor</h3><p><b>Dark code</b> alterna o tema do código. <b>Format code</b> expande tabulações da indentação e remove espaços finais, conferindo a estrutura do código. Arraste a divisória para ajustar o espaço da prévia e do código. Use <kbd>Ctrl+F</kbd> para localizar e <kbd>Ctrl+H</kbd> para substituir, distinguindo maiúsculas. A indentação acompanha a linha anterior e acrescenta quatro espaços após dois-pontos. Quando o Python informa a linha do erro no script, o editor a seleciona.</p>
+</section>
 <section data-topic="gallery" data-label="Galeria e estilos">
 <h2>Comece com um exemplo</h2>
-<p>Abra <b>Python Figures → Gallery</b> no Office ou clique em <b>Gallery</b> no editor. Filtre as 12 prévias por circuitos (Circuits), controle (Control), energia (Power) ou dados (Data). Experimente buscar <code>Bode</code> e escolher <b>Bode plot</b>. O editor abre o código para revisão.</p>
+<p>Abra <b>Python Figures → Gallery</b> no Office ou clique em <b>Gallery</b> no editor. Filtre as 30 prévias por circuitos (Circuits), controle (Control), energia (Power) ou dados (Data). Experimente buscar <code>Bode</code> e escolher <b>Bode plot</b>. O editor abre o código para revisão.</p>
 <p>Escolha um estilo em <b>Style</b> e pressione <kbd>F5</kbd>. Experimente <b>Slides</b>, troque para <b>Journal</b> e pressione <kbd>F5</kbd> de novo. Compare o tamanho das letras e a espessura das linhas antes de inserir o gráfico.</p>
 <table><tr><th>Estilo</th><th>Aparência</th></tr>
 <tr><td>Original</td><td>Usa a formatação do script e os padrões da biblioteca.</td></tr>
@@ -116,16 +151,16 @@ d.save(OUTPUT, dpi=DPI, transparent=TRANSPARENT)</pre>
 <p>A formatação explícita no Python pode prevalecer sobre o estilo. Grayscale também converte as cores da imagem final. Para publicar, confira as normas da revista.</p>
 <h3>Defina suas preferências</h3>
 <p>Em <b>Defaults</b>, escolha o estilo, os DPI, a transparência, a preferência por SVG e o tamanho da letra do editor. Clique em <b>Save defaults</b>. Para restaurar os valores iniciais, clique em <b>Reset</b> e salve. As edições COM e VBA compartilham as preferências nos três programas para sua conta do Windows.</p>
-<p><b>Edit Figure</b> recupera as configurações da própria figura. Ao copiar para outro computador, o estilo e a preferência de formato acompanham o código. Use a versão 1.3 no destino para aplicá-los. <b>Copy Python Code</b> e <b>Save .py</b> fornecem apenas o script.</p>
+<p><b>Edit Figure</b> recupera as configurações da própria figura. Ao copiar para outro computador, o estilo e a preferência de formato acompanham o código. Use a versão 1.3 ou posterior no destino para aplicá-los. <b>Copy Python Code</b> e <b>Save .py</b> incluem a tabela DATA no código.</p>
 </section>
 <section data-topic="edit" data-label="Editar e redimensionar">
-<h2>Edite o gráfico do capacitor</h2><ol><li>Reabra o arquivo, selecione a figura e escolha <b>Python Figures → Edit Figure</b>.</li><li>Troque <code>R, C = 1000, 100e-6</code> por <code>R, C = 2000, 100e-6</code>. No rótulo fixo, altere <code>100 ms</code> para <code>200 ms</code>.</li><li>Pressione <kbd>F5</kbd>. A constante de tempo dobra e o eixo horizontal passa a terminar em 1 s. Clique em <b>Update Figure</b> e salve.</li></ol><p>Ajuste o tamanho no Office. A atualização conserva a largura atual e recalcula a altura. Confira animações e links após substituir a figura.</p>
+<h2>Edite o gráfico do capacitor</h2><ol><li>Reabra o arquivo, selecione a figura e escolha <b>Python Figures → Edit Figure</b>.</li><li>Em <b>Parameters</b>, altere R para 2000 e clique em <b>Apply changes</b>. Se estiver usando um exemplo antigo com rótulo fixo, ajuste o rótulo para 200 ms.</li><li>Pressione <kbd>F5</kbd>. A constante de tempo dobra e o eixo horizontal passa a terminar em 1 s. Clique em <b>Update Figure</b> e salve.</li></ol><p>Ajuste o tamanho no Office. A atualização conserva a largura atual e recalcula a altura. Confira animações e links após substituir a figura.</p>
 </section>
 <section data-topic="copy" data-label="Copiar e compartilhar">
 <h2>Copie a figura ou apenas o código</h2><p>COM e VBA leem o mesmo script incorporado. Cada cópia é independente. Use <kbd>Ctrl+C</kbd> e a colagem normal com <kbd>Ctrl+V</kbd> em qualquer direção entre os três aplicativos.</p><table><tr><th>Aplicativo</th><th>Seleção e colagem</th></tr><tr><td>Word</td><td>Use <b>Em linha com o texto</b>. Posicione o cursor onde deseja colar.</td></tr><tr><td>PowerPoint</td><td>Selecione uma única imagem e cole no slide de destino.</td></tr><tr><td>Excel</td><td>Clique na borda da imagem para selecionar a figura. Ao colar, escolha a célula de destino.</td></tr></table><p>Na faixa de opções, <b>Copy Python Code</b> copia o script salvo. No editor, <b>Copy Code</b> inclui alterações ainda não salvas. Os dois comandos apenas copiam o texto.</p><p>Remova informações confidenciais antes de compartilhar. Quem recebe o arquivo pode recuperar o código. Envie os dados externos separadamente e confira se os pacotes necessários estão disponíveis.</p>
 </section>
 <section data-topic="formats" data-label="SVG, PNG e Python">
-<h2>Escolha o formato</h2><table><tr><th>Objetivo</th><th>Como fazer</th></tr><tr><td>Ampliar um diagrama</td><td>Mantenha <b>Insert as SVG</b> marcado. Linhas e textos vetoriais continuam nítidos. Camadas de pixels mantêm a resolução original.</td></tr><tr><td>Usar pixels</td><td>Desmarque <b>Insert as SVG</b> para usar PNG. Comece com 300 DPI. Marque <b>Transparent</b> para um slide colorido.</td></tr><tr><td>Enviar uma imagem</td><td>Escolha <b>Save SVG</b> ou <b>Save PNG</b>. Guarde o arquivo do Office para futuras edições.</td></tr><tr><td>Reutilizar o script</td><td>Use <b>Save .py</b> e <b>Open .py</b>. O arquivo separado é opcional.</td></tr></table><p>Se alterar a resolução, a transparência ou o código, pressione F5 novamente. O zoom da prévia não altera o tamanho da figura inserida.</p>
+<h2>Escolha o formato</h2><table><tr><th>Objetivo</th><th>Como fazer</th></tr><tr><td>Ampliar um diagrama</td><td>Mantenha <b>Insert as SVG</b> marcado. Linhas e textos vetoriais continuam nítidos. Camadas de pixels mantêm a resolução original.</td></tr><tr><td>Usar pixels</td><td>Desmarque <b>Insert as SVG</b> para usar PNG. Comece com 300 DPI. Marque <b>Transparent</b> para um slide colorido.</td></tr><tr><td>Enviar uma imagem</td><td>Escolha <b>Save PDF</b>, <b>Save SVG</b> ou <b>Save PNG</b>. Guarde o arquivo do Office para futuras edições.</td></tr><tr><td>Reutilizar o script</td><td>Use <b>Save .py</b> e <b>Open .py</b>. O arquivo separado é opcional.</td></tr></table><p>Se alterar a resolução, a transparência ou o código, pressione F5 novamente. O zoom da prévia não altera o tamanho da figura inserida.</p>
 </section>
 <section data-topic="examples" data-label="Exemplos">
 <h2>Experimente um script curto</h2><p>Copie um exemplo, substitua o conteúdo do editor e pressione F5. O primeiro gera um gráfico de linha. O segundo desenha um resistor e um capacitor.</p>
@@ -145,7 +180,7 @@ d.save(OUTPUT, dpi=DPI, transparent=TRANSPARENT)</pre>
 </section>
 <section data-topic="fix" data-label="Solução de problemas">
 <h2>Solução de problemas</h2><h3>A aba não aparece</h3><p>Reinicie o Office. Para COM, confira <b>Arquivo → Opções → Suplementos → Suplementos COM → Ir</b>. Para VBA, execute <b>PrepareEditor.cmd</b> na pasta extraída e carregue o suplemento correspondente (.dotm, .ppam ou .xlam). A aba VBA fica oculta enquanto a edição COM está ativa.</p><h3>O editor não encontra o script</h3><p>Volte à figura original. No PowerPoint, atualize uma vez as figuras antigas antes de copiá-las. Evite capturas de tela, colagem como bitmap e apagar o título da imagem. Se nunca houve código incorporado, abra o .py original ou cole o script uma vez, gere a prévia e atualize a figura.</p><h3>SVG indisponível</h3><p>Confira se o script gera somente uma imagem de pixels. Experimente o exemplo do Matplotlib. Exportar uma imagem de pixels não cria traçados vetoriais.</p><h3>A prévia falhou</h3><p>Leia a última linha do erro e confira a linha indicada no código. Use caminhos absolutos para os dados. O Python do complemento pode ter pacotes diferentes dos do sistema. Para figuras grandes, reduza os DPI ou as dimensões do gráfico. Os limites são 40 megapixels e 120 segundos.</p>
-</section><footer>Python Figures 1.3 · Ajuda offline · <a href="#start">Voltar ao início</a></footer></article>
+</section><footer>Python Figures 1.4 · Ajuda offline · <a href="#start">Voltar ao início</a></footer></article>
 </main>
 <script>
 const articles = [...document.querySelectorAll("article")];
