@@ -17,12 +17,31 @@ End Sub
 
 Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     Select Case control.Id
+        Case "pfNativeGallery": PFGallery
+        Case "pfNativeDefaults": PFDefaults
         Case "pfNativePlot": PFMatplotlib
         Case "pfNativeCircuit": PFSchemdraw
         Case "pfNativeHelp": PFHelp
         Case "pfNativeCopy": PFCopyCode
         Case "pfNativeReplace": PFReplacePNG
     End Select
+End Sub
+
+Public Sub PFGallery()
+    RenderPicture "Gallery"
+End Sub
+
+Public Sub PFDefaults()
+    Dim root As String
+    On Error GoTo Failed
+    root = Environ$("LOCALAPPDATA") & "\PythonFigures\app\"
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.3.txt") Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.3 package first."
+    End If
+    CreateObject("WScript.Shell").Run """" & root & "FigureStudio.exe"" --defaults", 1, False
+    Exit Sub
+Failed:
+    MsgBox Err.Description, vbInformation, "Python Figures"
 End Sub
 
 Public Sub PFHelp()
@@ -55,7 +74,7 @@ Public Sub PFReplacePNG()
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.2.1 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.3 - " & Application.Name
 End Function
 
 Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
@@ -188,7 +207,7 @@ Private Sub RenderPicture(ByVal mode As String)
     If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
     End If
-    If Not fs.FileExists(root & "\app\native-editor-1.2.txt") Then
+    If Not fs.FileExists(root & "\app\native-editor-1.3.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the updated native ZIP before editing figures."
     End If
     folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)

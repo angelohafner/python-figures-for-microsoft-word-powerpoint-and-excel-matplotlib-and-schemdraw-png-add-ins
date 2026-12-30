@@ -5,6 +5,7 @@ $xml=@'
 <customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
   <ribbon><tabs><tab id="pfNativeTab" label="Python Figures" getVisible="PFNativeVisible">
     <group id="pfNativeNew" label="New figure">
+      <button id="pfNativeGallery" label="Gallery" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Choose from twelve examples before running Python."/>
       <button id="pfNativePlot" label="Matplotlib" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
       <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the figure."/>
     </group>
@@ -13,6 +14,7 @@ $xml=@'
       <button id="pfNativeCopy" label="Copy Python Code" imageMso="Copy" size="large" onAction="PFNativeClick" supertip="Copy the script without running Python."/>
     </group>
     <group id="pfNativeLearn" label="Guide">
+      <button id="pfNativeDefaults" label="Defaults" imageMso="FileProperties" size="large" onAction="PFNativeClick" supertip="Set preferences for new figures across Office."/>
       <button id="pfNativeHelp" label="Help" imageMso="Help" size="large" onAction="PFNativeClick" supertip="Open the offline guide in English or Portuguese. Press F1 in the editor."/>
     </group>
   </tab></tabs></ribbon>

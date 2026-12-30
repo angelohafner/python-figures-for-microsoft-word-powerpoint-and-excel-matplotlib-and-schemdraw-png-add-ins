@@ -20,7 +20,7 @@ try{
  Copy-Item "$root\Figures\ICSharpCode.AvalonEdit.dll" app
 $wpf="$env:windir\Microsoft.NET\Framework64\v4.0.30319\WPF"
 $editorRefs=@("/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:app\ICSharpCode.AvalonEdit.dll")
- & $compiler @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe TestStudio.cs "$Figures\CheckStudio.cs"
+ & $compiler @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe TestStudio.cs "$Figures\Gallery.cs" "$Figures\CheckStudio.cs"
  if($LASTEXITCODE){throw 'Compile editor test'}
  & $compiler /nologo /codepage:65001 /out:TestFigures.exe "$Figures\Office.cs" "$Figures\CheckOffice.cs"
  if($LASTEXITCODE){throw 'Compile Python test'}

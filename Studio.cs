@@ -8,6 +8,45 @@ using System.Threading.Tasks;
 
 partial class Studio : Form {
     readonly string folder;
+    readonly ComboBox style=FigureDefaults.StyleList();
+    const string OptionsLine="# PythonFigures:1.3|";
+    // A comment keeps the original script readable by the earlier editors.
+    string SerializeFigure(){
+        string script=code.Text;
+        if(style.SelectedIndex!=0 || !vector.Checked || script.StartsWith(OptionsLine,StringComparison.Ordinal))
+            script=OptionsLine+style.Text+"|"+(vector.Checked?"SVG":"PNG")+"\n"+script;
+        return dpi.Value+"\n"+(clear.Checked?"1":"0")+"\n"+script;
+    }
+    static string ReadScript(string script,FigureDefaults options){
+        if(!script.StartsWith(OptionsLine,StringComparison.Ordinal))return script;
+        int end=script.IndexOf('\n');
+        if(end<0)return script;
+        var parts=script.Substring(OptionsLine.Length,end-OptionsLine.Length).Split('|');
+        if(parts.Length!=2 || Array.IndexOf(FigureDefaults.Styles,parts[0])<0 ||
+           (parts[1]!="PNG" && parts[1]!="SVG"))return script;
+        options.Style=parts[0];options.Vector=parts[1]=="SVG";
+        return script.Substring(end+1);
+    }
+    void ApplyOptions(FigureDefaults d){
+        dpi.Value=d.Dpi;clear.Checked=d.Transparent;vector.Checked=d.Vector;
+        style.SelectedItem=d.Style;
+    }
+    static FigureDefaults EditDefaults(IWin32Window owner){
+        using(var dialog=new DefaultsDialog(FigureDefaults.Read(FigureDefaults.SettingsPath))){
+            if(dialog.ShowDialog(owner)!=DialogResult.OK)return null;
+            var values=dialog.Value;
+            values.Write(FigureDefaults.SettingsPath);
+            return values;
+        }
+    }
+    void BrowseExamples(){
+        using(var gallery=new ExampleGallery(Path.Combine(AppDir,"examples"))){
+            if(gallery.ShowDialog(this)==DialogResult.OK && Discard()){
+                LoadCode(Example(gallery.Selection));
+                log.Text="Example loaded. Review the script and press F5 to preview.";
+            }
+        }
+    }
     static readonly string AppDir=AppDomain.CurrentDomain.BaseDirectory;
     readonly ICSharpCode.AvalonEdit.TextEditor code=new ICSharpCode.AvalonEdit.TextEditor {
         FontFamily=new System.Windows.Media.FontFamily("Consolas"),FontSize=15,ShowLineNumbers=true,
@@ -57,9 +96,11 @@ partial class Studio : Form {
         if(picture.Image!=null){picture.Image.Dispose();picture.Image=null;}
         log.Text="Press F5 to preview. Only run code you trust. Python runs locally with your account permissions.";
     }
-    Studio(string path,string mode){
+    Studio(string path,string mode,FigureDefaults preferences=null){
         folder=path;
-        Text="Python Figures 1.2.1  /  "+(mode=="Replace"?"Edit Figure":mode);
+        preferences=preferences ?? FigureDefaults.Read(FigureDefaults.SettingsPath);
+        code.FontSize=preferences.EditorSize;
+        Text="Python Figures 1.3  /  "+(mode=="Replace"?"Edit Figure":mode);
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);
         BackColor=Color.FromArgb(241,245,247);
         ClientSize=new Size(1020,640);MinimumSize=new Size(1010,530);StartPosition=FormStartPosition.CenterScreen;
@@ -74,8 +115,16 @@ partial class Studio : Form {
                 if(d.ShowDialog()==DialogResult.OK)TryIO(()=>{File.WriteAllText(d.FileName,code.Text);dirty=false;});
             }
         };
-        Btn("Matplotlib",246,14,110).Click+=delegate {if(Discard())LoadCode(Example("Matplotlib"));};
-        Btn("Schemdraw",363,14,120).Click+=delegate {if(Discard())LoadCode(Example("Schemdraw"));};
+        Btn("Gallery",240,14,127,T|L,true).Click+=delegate {TryIO(BrowseExamples);};
+        Btn("Defaults",374,14,127).Click+=delegate {TryIO(()=>{
+            var d=EditDefaults(this);
+            if(d==null)return;
+            code.FontSize=d.EditorSize;
+            if(mode!="Replace")ApplyOptions(d);
+            log.Text=mode=="Replace"?"Defaults saved. The selected figure keeps its own settings.":
+                "Defaults saved for new figures. Press F5 to preview changes.";
+        });};
+        LabelAt("Style",538,55,53,T|R);Add(style,592,55,185,28,T|R);
         LabelAt("DPI",538,17,36,T|R); Add(dpi,577,18,74,27,T|R);Add(clear,671,17,138,28,T|R);
         run=Btn("Run && Preview  ·  F5",817,14,185,T|R,true);
         LabelAt("PYTHON",18,55,93);
@@ -83,7 +132,6 @@ partial class Studio : Form {
         Btn("A−",360,52,46).Click+=delegate {ScaleCode(-2);};
         Btn("100%",410,52,58).Click+=delegate {ScaleCode(0);};
         Btn("A+",472,52,46).Click+=delegate {ScaleCode(2);};
-        LabelAt("PREVIEW",538,55,138,T|R);
         Btn("−",842,52,46,T|R).Click+=delegate {ScalePreview(zoom/1.4);};
         Btn("Fit",892,52,60,T|R).Click+=delegate {ScalePreview(1);};
         Btn("+",956,52,46,T|R).Click+=delegate {ScalePreview(zoom*1.4);};
@@ -124,13 +172,14 @@ partial class Studio : Form {
         var close=Btn("Cancel",698,586,110,R|B);close.Click+=delegate {Close();};
         insert=Btn(mode=="Replace"?"Update Figure":"Insert Figure",817,586,185,R|B,true);
         insert.Click+=delegate {TryIO(()=>{
-            File.WriteAllText(Path.Combine(folder,"figure.txt"),dpi.Value+"\n"+(clear.Checked?"1":"0")+"\n"+code.Text);
+            File.WriteAllText(Path.Combine(folder,"figure.txt"),SerializeFigure());
             File.WriteAllBytes(Path.Combine(folder,"figure.png"),image);
             // Older standalone 1.1 add-ins can share the updated native editor.
             File.WriteAllText(Path.Combine(folder,"width"),"120");
             if(svg!=null && vector.Checked)File.WriteAllBytes(Path.Combine(folder,"figure.svg"),svg);
             DialogResult=DialogResult.OK;
         });};
+        style.SelectedIndexChanged+=delegate {ResetImage();};
         code.TextChanged+=delegate {dirty=true;ResetImage();};
         clear.CheckedChanged+=delegate {ResetImage();};dpi.ValueChanged+=delegate {ResetImage();};
         run.Click+=async delegate {if(active!=null){Stop();return;}await Generate();};
@@ -147,14 +196,18 @@ partial class Studio : Form {
                 if(fields.Length!=3 || !int.TryParse(fields[0],out resolution) || resolution<72 || resolution>600 ||
                    (fields[1]!="0" && fields[1]!="1") || fields[2].Contains("\0"))
                     throw new InvalidDataException("Invalid embedded Python figure.");
-                dpi.Value=resolution;
-                clear.Checked=fields[1]=="1";
-                LoadCode(fields[2]);
+                var options=new FigureDefaults{Dpi=resolution,Transparent=fields[1]=="1"};
+                string script=ReadScript(fields[2],options);
+                ApplyOptions(options);
+                LoadCode(script);
                 log.Text="Review the embedded code before pressing F5. Only run code you trust.";
             }else{
                 log.Text="No embedded Python found. Open a .py file or paste code, then press F5 and Update Figure to embed it.";
             }
-        }else LoadCode(Example(mode=="Schemdraw"?"Schemdraw":"Matplotlib"));
+        }else{
+            ApplyOptions(preferences);
+            LoadCode(Example(mode));
+        }
         Shown+=delegate {code.Focus();if(mode!="Replace")code.SelectAll();};
     }
     static void OpenHelp(){
@@ -172,12 +225,12 @@ partial class Studio : Form {
         try{
             Directory.CreateDirectory(job);
             File.WriteAllText(Path.Combine(job,"source.py"),code.Text);
-            var args=" -I -X utf8 \""+Path.Combine(AppDir,"render.py")+"\" "+dpi.Value+(clear.Checked?" yes":" no");
+            var args=" -I -X utf8 \""+Path.Combine(AppDir,"render.py")+"\" "+dpi.Value+(clear.Checked?" yes":" no")+" "+style.Text.ToLowerInvariant();
             var info=new ProcessStartInfo(python,args){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=job,
                 RedirectStandardError=true,RedirectStandardOutput=true,StandardErrorEncoding=Encoding.UTF8,
                 StandardOutputEncoding=Encoding.UTF8};
             log.Text="Rendering locally…";run.Text="Stop";
-            code.IsReadOnly=true;dpi.Enabled=clear.Enabled=false;
+            code.IsReadOnly=true;style.Enabled=dpi.Enabled=clear.Enabled=false;
             foreach(Control item in Controls)if(item is Button && item!=run)item.Enabled=false;
             using(var p=Process.Start(info)){
                 active=p;
@@ -198,7 +251,7 @@ partial class Studio : Form {
             log.Text=ex.Message.Replace("\r\n","\n").Replace("\n","\r\n");
             log.SelectionStart=log.TextLength;log.ScrollToCaret();
         }finally{
-            active=null;run.Text="Run && Preview  ·  F5";code.IsReadOnly=false;dpi.Enabled=clear.Enabled=true;
+            active=null;run.Text="Run && Preview  ·  F5";code.IsReadOnly=false;style.Enabled=dpi.Enabled=clear.Enabled=true;
             foreach(Control item in Controls)if(item is Button)item.Enabled=true;
             vector.Visible=image==null || svg!=null;
             vector.Enabled=exportSvg.Enabled=svg!=null;
@@ -214,14 +267,23 @@ partial class Studio : Form {
         if(!File.Exists(file))throw new InvalidDataException("The selected picture has no embedded Python code.");
         var fields=File.ReadAllText(file).Split(new[]{'\n'},3);
         if(fields.Length!=3)throw new InvalidDataException("Invalid embedded Python figure.");
-        CopyText(fields[2]);
+        CopyText(ReadScript(fields[2],new FigureDefaults()));
         return 0;
     }
     [STAThread] static int Main(string[] args){
-        if(args.Length!=2)return 2;
         Application.EnableVisualStyles();
-        try{if(args[1]=="Copy")return CopySource(args[0]);
-            using(var editor=new Studio(args[0],args[1]))return editor.ShowDialog()==DialogResult.OK?0:1;}
+        try{
+            if(args.Length==1 && args[0]=="--defaults"){EditDefaults(null);return 0;}
+            if(args.Length!=2)return 2;
+            string mode=args[1];
+            if(mode=="Copy")return CopySource(args[0]);
+            if(mode=="Gallery"){
+                using(var gallery=new ExampleGallery(Path.Combine(AppDir,"examples"))){
+                    if(gallery.ShowDialog()!=DialogResult.OK)return 1;
+                    mode=gallery.Selection;
+                }
+            }else if(mode!="Matplotlib" && mode!="Schemdraw" && mode!="Replace")return 2;
+            using(var editor=new Studio(args[0],mode))return editor.ShowDialog()==DialogResult.OK?0:1;}
         catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");return 1;}
     }
 }

@@ -22,6 +22,8 @@ public interface IRibbonExtensibility {
 public interface IFigureCommands {
     [DispId(201)] void Plot(object control);
     [DispId(202)] void Circuit(object control);
+    [DispId(206)] void BrowseGallery(object control);
+    [DispId(207)] void Defaults(object control);
     [DispId(205)] void FigureHelp(object control);
     [DispId(204)] void CopyCode(object control);
     [DispId(203)] void ReplaceFigure(object control);
@@ -40,12 +42,14 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
         return @"<customUI xmlns='http://schemas.microsoft.com/office/2006/01/customui'>
           <ribbon><tabs><tab id='pfMain' label='Python Figures'>
           <group id='pfCreate' label='New figure'>
+          <button id='pfGallery' label='Gallery' imageMso='PictureInsertFromFile' size='large' onAction='BrowseGallery' supertip='Choose from twelve examples. Scripts run only after you request a preview.'/>
           <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Preview the result, then insert an SVG or PNG.'/>
           <button id='pfCircuit' label='Schemdraw' imageMso='ShapesInsertGallery' size='large' onAction='Circuit' supertip='Start with a circuit example.'/>
           </group><group id='pfUpdate' label='Selected picture'>
           <button id='pfReplace' label='Edit Figure' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Edit embedded Python or supply a script for an older picture. The original width is preserved.'/>
           <button id='pfCopyCode' label='Copy Python Code' imageMso='Copy' size='large' onAction='CopyCode' supertip='Copy the selected figure script without running Python.'/>
           </group><group id='pfLearn' label='Guide'>
+          <button id='pfDefaults' label='Defaults' imageMso='FileProperties' size='large' onAction='Defaults' supertip='Set the style, DPI, transparency, format and editor zoom for new figures.'/>
           <button id='pfHelp' label='Help' imageMso='Help' size='large' onAction='FigureHelp' supertip='Open the offline guide in English or Portuguese. Press F1 in the editor.'/>
           </group></tab></tabs></ribbon></customUI>";
     }
@@ -54,6 +58,13 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
             string path=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"Help.html");
             if(!File.Exists(path))throw new FileNotFoundException("Help.html is missing. Reinstall Python Figures.");
             Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
+        }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
+    }
+    public void BrowseGallery(object c){Run("Gallery");}
+    public void Defaults(object c){
+        try{
+            string exe=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"FigureStudio.exe");
+            using(Process.Start(new ProcessStartInfo(exe,"--defaults"){UseShellExecute=false})){}
         }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
     }
     public void Plot(object c){Run("Matplotlib");}
