@@ -38,3 +38,27 @@ Use **Python Figures → Edit Figure** on the pasted picture. The copy is indepe
 - The editor supplies `OUTPUT`, `DPI` and `TRANSPARENT`. Use absolute paths for external files. A standard Matplotlib plot needs no explicit save command.
 
 The add-ins already include the module in `PythonFiguresNative.bas`. No manual import is required.
+
+## COM and VBA compatibility
+
+**Python Figures 1.1 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
+
+For example, copy a picture from PowerPoint running COM and paste it into Word running VBA. In Word, select the picture, choose **Python Figures → Edit Figure**, review the code, press **F5** and choose **Update Figure**. Save the document. A colleague using COM can reopen the updated figure without a separate `.py` file.
+
+**All 18 automated tests passed** in desktop Office for Windows. Each row shows two tests. The first edition in each column created the figure and the second edited it.
+
+| Created in | Edited in | COM → VBA | VBA → COM |
+| --- | --- | :---: | :---: |
+| Word | Word | ✅ Pass | ✅ Pass |
+| Word | PowerPoint | ✅ Pass | ✅ Pass |
+| Word | Excel | ✅ Pass | ✅ Pass |
+| PowerPoint | Word | ✅ Pass | ✅ Pass |
+| PowerPoint | PowerPoint | ✅ Pass | ✅ Pass |
+| PowerPoint | Excel | ✅ Pass | ✅ Pass |
+| Excel | Word | ✅ Pass | ✅ Pass |
+| Excel | PowerPoint | ✅ Pass | ✅ Pass |
+| Excel | Excel | ✅ Pass | ✅ Pass |
+
+The six same-application tests opened a copy of the original Office file with the other edition. The twelve cross-application tests used standard copy and paste. Each test saved and reopened the destination, verified the full script, DPI and transparency, then changed the Matplotlib plot and rendered it again. After a second save and reopen, the updated code and settings were intact, the PNG had changed and the picture was still 12 cm wide.
+
+The tests called the COM commands and VBA macros directly with an automated editor. The VBA test copies changed only the editor path and error reporting. Ribbon clicks and Paste Special were outside the test scope.
