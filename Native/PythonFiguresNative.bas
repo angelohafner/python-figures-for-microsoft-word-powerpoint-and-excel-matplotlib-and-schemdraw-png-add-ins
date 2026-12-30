@@ -1,6 +1,8 @@
 Attribute VB_Name = "PythonFiguresNative"
 Option Explicit
 Private busy As Boolean
+Private Const SourcePrefix As String = "PythonFigures:v1:"
+Private Const SourceTag As String = "PYTHONFIGURES_V1"
 
 Public Sub PFNativeVisible(ByVal control As Office.IRibbonControl, ByRef visible)
     Dim plugin As Office.COMAddIn
@@ -34,8 +36,65 @@ Public Sub PFReplacePNG()
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.0 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.1 - " & Application.Name
 End Function
+
+Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
+    node.DataType = kind
+    node.nodeTypedValue = bytes
+    Encoded = Replace(Replace(node.Text, vbCr, ""), vbLf, "")
+End Function
+
+Private Sub RestoreSource(ByVal pic As Object, ByVal slides As Boolean, ByVal path As String)
+    Dim node As Object, data As String, bytes() As Byte, handle As Integer
+    Set node = CreateObject("MSXML2.DOMDocument.6.0").createElement("source")
+    data = pic.Title
+    If Left$(data, Len(SourcePrefix)) = SourcePrefix Then
+        node.DataType = "bin.base64"
+        node.Text = Mid$(data, Len(SourcePrefix) + 1)
+    ElseIf slides Then
+        data = pic.Tags.Item(SourceTag)
+        If Len(data) = 0 Then Exit Sub
+        node.DataType = "bin.hex"
+        node.Text = data
+    Else
+        Exit Sub
+    End If
+    bytes = node.nodeTypedValue
+    handle = FreeFile
+    On Error GoTo WriteFailed
+    Open path For Binary Access Write As #handle
+    Put #handle, , bytes
+    Close #handle
+    Exit Sub
+WriteFailed:
+    On Error Resume Next
+    Close #handle
+    On Error GoTo 0
+    Err.Raise 5, , "Could not restore the embedded script."
+End Sub
+
+Private Sub EmbedSource(ByVal pic As Object, ByVal slides As Boolean, ByVal path As String)
+    Dim node As Object, bytes() As Byte, handle As Integer, data As String
+    Set node = CreateObject("MSXML2.DOMDocument.6.0").createElement("source")
+    handle = FreeFile
+    On Error GoTo ReadFailed
+    Open path For Binary Access Read As #handle
+    ReDim bytes(0 To LOF(handle) - 1)
+    Get #handle, , bytes
+    Close #handle
+    On Error GoTo 0
+    data = SourcePrefix & Encoded(node, "bin.base64", bytes)
+    pic.Title = data
+    If pic.Title <> data Then Err.Raise 5, , "Office did not preserve the entire Python script."
+    If slides Then pic.Tags.Add SourceTag, UCase$(Encoded(node, "bin.hex", bytes))
+    Exit Sub
+ReadFailed:
+    On Error Resume Next
+    Close #handle
+    On Error GoTo 0
+    Err.Raise 5, , "Could not read the updated script."
+End Sub
 
 Private Sub RenderPicture(ByVal mode As String)
     Dim host As Object, target As Object, oldPic As Object, pic As Object
@@ -44,6 +103,7 @@ Private Sub RenderPicture(ByVal mode As String)
     Dim editor As String, root As String, folder As String, png As String
     Dim status As Long, widthPt As Single, maxW As Single, maxH As Single
     Dim x As Single, y As Single, heightPt As Single, working As Boolean
+    Dim sourcePath As String, pending As Boolean
     Dim msg As String, f As Object, chosen As Object
     If busy Then Exit Sub
     busy = True
@@ -109,14 +169,20 @@ Private Sub RenderPicture(ByVal mode As String)
     If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
     End If
+    If Not fs.FileExists(root & "\app\native-editor-1.1.txt") Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the updated native ZIP before editing figures."
+    End If
     folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)
     fs.CreateFolder folder
     working = True
+    sourcePath = folder & "\figure.txt"
+    If replacing Then RestoreSource oldPic, isSlides, sourcePath
     Set shell = CreateObject("WScript.Shell")
     status = shell.Run("""" & editor & """ """ & folder & """ " & mode, 1, True)
     If status = 1 Then GoTo Finish
     png = folder & "\figure.png"
     If status <> 0 Or Not fs.FileExists(png) Then Err.Raise 5, , "The editor did not return a PNG."
+    If Not fs.FileExists(sourcePath) Then Err.Raise 5, , "Update the editor by running PrepareEditor.cmd from the new ZIP."
     If replacing Then
         widthPt = oldPic.Width
     Else
@@ -132,6 +198,8 @@ Private Sub RenderPicture(ByVal mode As String)
     Else
         Set pic = target.Shapes.AddPicture(png, 0, -1, x, y, -1, -1)
     End If
+    pending = True
+    EmbedSource pic, isSlides, sourcePath
     pic.LockAspectRatio = -1
     pic.Width = widthPt
     If pic.Height > maxH Then pic.Height = maxH
@@ -141,6 +209,7 @@ Private Sub RenderPicture(ByVal mode As String)
         pic.Top = (maxH - pic.Height) / 2
     End If
     If replacing Then oldPic.Delete
+    pending = False
     If isWord Then
         pic.Range.Select
     Else
@@ -148,6 +217,7 @@ Private Sub RenderPicture(ByVal mode As String)
     End If
 Finish:
     On Error Resume Next
+    If pending Then pic.Delete
     If undo Then host.UndoRecord.EndCustomRecord
     If working Then fs.DeleteFolder folder, True
     busy = False

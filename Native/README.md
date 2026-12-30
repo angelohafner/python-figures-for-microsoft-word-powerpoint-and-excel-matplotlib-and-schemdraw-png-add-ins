@@ -1,12 +1,12 @@
-# Python Figures for Windows Office
+# Python Figures 1.1 for Windows Office (VBA)
 
 Use the native add-in for each Office application. The three add-ins use one shared local editor and Python installation. They do not require COM registration.
 
 ## Before you start
 
-If Python Figures is already installed on this computer, keep its editor and Python environment. To switch to the native ribbon, uncheck Python Figures under File > Options > Add-ins > Manage > COM Add-ins > Go in each host, then restart it. While the COM edition is connected, the native tab stays hidden to avoid duplicates.
+**Upgrading from 1.0?** Close Office and the editor. Extract the complete new ZIP and run **PrepareEditor.cmd** again. It reuses the existing native Python runtime and updates the shared editor. Replace all three add-ins or load them from the new folder. To switch to the native ribbon, uncheck Python Figures under File > Options > Add-ins > Manage > COM Add-ins > Go in each host, then restart it. While the COM edition is connected, the native tab stays hidden to avoid duplicates.
 
-On another PC, extract the full ZIP to a permanent folder. Run PrepareEditor.cmd once to download the private Python environment and copy the editor into %LOCALAPPDATA%\PythonFigures. This step requires internet access, curl.exe, and Windows x64 with .NET Framework 4.8. No Office add-in registration is performed by the helper.
+For a first installation, extract the full ZIP to a permanent folder. Run PrepareEditor.cmd once to download the private Python environment and copy the editor into %LOCALAPPDATA%\PythonFigures. This step requires internet access, curl.exe, and Windows x64 with .NET Framework 4.8. No Office add-in registration is performed by the helper.
 
 ## Load from Office
 
@@ -20,10 +20,21 @@ Confirm the selection and make sure the add-in is checked. Keep the files in pla
 
 These add-ins contain unsigned VBA macros. Follow your organization's macro policy. Only use files and Python code you trust. Python runs with your Windows account permissions.
 
-## Use
+## Create and edit
 
-Select the Python Figures tab. Choose Matplotlib or Schemdraw, then paste your own code or use Open .py. Press F5 to render a preview. Use Save .py if you want to edit your script later. Choose Insert PNG to embed only the picture. Word inserts it inline, PowerPoint centers it on the slide, and Excel positions it at the active cell.
+1. Choose **Python Figures → Matplotlib** or **Schemdraw**. Use the example, paste code or choose **Open .py**.
+2. Review the script, press **F5** and choose **Insert PNG**. Save the Office file. The picture carries the script, DPI and transparency. Saving a separate Python file is optional.
+3. Select one picture and choose **Edit Figure**. Review and edit the restored code, press **F5**, then choose **Update Figure**. Save again. The editor runs Python only when you request a preview.
 
-Use Replace PNG on one selected embedded picture to generate a replacement. Open the saved script again. The picture contains no Python source. The editor supports OUTPUT, DPI and TRANSPARENT for explicit file export. A regular Matplotlib plot can be captured without a save command. Use absolute paths for input data.
+## Copy between Word, PowerPoint and Excel
 
-PythonFiguresNative.bas is included for inspection only. Each add-in already contains the macro module.
+Select the picture itself, press **Ctrl+C**, choose the destination and press **Ctrl+V**. In Word use **In Line with Text**. In Excel select the picture by its border, not the cells underneath it. PowerPoint accepts a single picture on a slide.
+
+Use **Python Figures → Edit Figure** on the pasted picture. The copy is independent. The same steps work in all six directions and use the COM edition's picture format.
+
+- Keep the picture title intact. Bitmap paste, screenshots and PNG export can discard the code.
+- For older PowerPoint figures with code in a tag, update once in PowerPoint before copying. For older pictures with no code, paste or open the original script once and update.
+- Do not include secrets. Recipients can recover the script. External data and additional packages must be available separately to render again.
+- The editor supplies `OUTPUT`, `DPI` and `TRANSPARENT`. Use absolute paths for external files. A standard Matplotlib plot needs no explicit save command.
+
+The add-ins already include the module in `PythonFiguresNative.bas`. No manual import is required.

@@ -31,7 +31,7 @@ If a tab is missing, restart Office and check **File → Options → Add-ins →
 
 ## Edit and copy Python figures
 
-The **Python Figures COM add-in** in installer 1.1 stores the Python script, DPI and transparency with each picture. You can close the file and edit the figure later without a separate `.py` file. Readers can view the picture without the add-in.
+**Python Figures 1.1** (COM and native VBA editions) stores the Python script, DPI and transparency with each picture. You can close the file and edit the figure later without a separate `.py` file. Readers can view the picture without the add-in.
 
 ### Edit a figure
 
@@ -55,7 +55,7 @@ Try the built-in **Matplotlib** example. Insert the figure, reopen it with **Edi
 
 All six directions were tested in desktop Office for Windows by saving, reopening and editing the pasted picture. The add-in keeps the width within the available space. Updates replace the picture, so check any animations, effects or links afterward.
 
-**If the code is missing**, check that you installed the COM edition. The optional native VBA add-ins do not embed Python. For an older PowerPoint figure that still opens in the editor, use **Edit Figure → F5 → Update Figure** in the original presentation once before copying. For a picture with no embedded script, use **Open .py** or paste the original code, preview and update it. Exporting a PNG, pasting as a bitmap or clearing the picture title can remove the script.
+**If the code is missing**, check that you have the updated add-in and editor. For VBA, run **PrepareEditor.cmd** from the latest native ZIP and reload the new add-ins. For an older PowerPoint figure that still opens in the editor, use **Edit Figure → F5 → Update Figure** in the original presentation once before copying. For a picture with no embedded script, use **Open .py** or paste the original code, preview and update it. Exporting a PNG, pasting as a bitmap or clearing the picture title can remove the script.
 
 **Before sharing**, remove secrets from the script. Anyone with the file can recover it. External data files and imported packages must be available separately on the computer that runs the code. Only run scripts you trust.
 
@@ -81,7 +81,7 @@ In Python Figures, choose **Open .py**, select a script and press **F5**. The Sc
 
 ## Optional standalone native add-ins
 
-These VBA downloads insert PNGs only. To reopen Python code from a picture, use the combined installer or the standalone COM ZIP.
+**Native VBA 1.1** uses the same embedded script format as the COM edition. [Edit and copy figures](#edit-and-copy-python-figures) in either edition. To upgrade, close Office, replace the old add-ins and run **PrepareEditor.cmd** again, even if Python is already installed. The combined installer installs COM only.
 
 **[Download the three add-ins and shared editor (ZIP)](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/PythonFigures-Native-Office.zip)**
 
@@ -144,4 +144,4 @@ If OUTPUT is absent, the renderer accepts a single PNG saved in the working dire
 
 ## Build the native packages
 
-The [VBA source](Native/PythonFiguresNative.bas) is already embedded in the PFWord.dotm, PFSlides.pptm and PFExcel.xlam templates. If you change the module, update it in the templates using the Office VBA editor. Run `Native\Ribbon.ps1` to add the ribbon to the Word and Excel files and generate PythonFigures.pptm. Open that presentation in PowerPoint and save it as **PowerPoint Add-In (*.ppam)**. When rebuilding the editor, copy the updated FigureStudio.exe, render.py and examples from app into Native/app before packaging.
+Run `Build.ps1` first. With Python 3.10+ and `pyOpenVBA==6.6.3` installed in a development environment, run `python Native/build_native.py` on Windows. The builder updates the [VBA module](Native/PythonFiguresNative.bas) in the three templates, applies the ribbon, updates the existing PowerPoint add-in package and checks the embedded modules before producing the native ZIP. End users do not need the build dependency.

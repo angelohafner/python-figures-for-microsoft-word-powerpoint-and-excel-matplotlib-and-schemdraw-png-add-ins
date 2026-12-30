@@ -5,4 +5,5 @@ New-Item -ItemType Directory -Force -Path "$dest\examples" | Out-Null
 foreach($file in 'FigureStudio.exe','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){
     Copy-Item -LiteralPath "$PSScriptRoot\app\$file" -Destination "$dest\$file" -Force
 }
+Set-Content -LiteralPath "$dest\native-editor-1.1.txt" -Value 'Python Figures 1.1' -Encoding ASCII
 Write-Host 'Editor ready. Load the native add-in from your Office application.'

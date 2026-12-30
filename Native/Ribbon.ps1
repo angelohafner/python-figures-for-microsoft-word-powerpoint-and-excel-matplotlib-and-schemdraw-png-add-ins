@@ -9,7 +9,7 @@ $xml=@'
       <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the PNG."/>
     </group>
     <group id="pfNativeUpdate" label="Selected picture">
-      <button id="pfNativeReplace" label="Replace PNG" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Select one embedded picture, open your script and generate a replacement."/>
+      <button id="pfNativeReplace" label="Edit Figure" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Edit the embedded Python code or supply a script for an older picture."/>
     </group>
   </tab></tabs></ribbon>
 </customUI>
