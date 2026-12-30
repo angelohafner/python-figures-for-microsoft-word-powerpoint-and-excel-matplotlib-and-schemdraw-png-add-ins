@@ -18,13 +18,24 @@ class CheckOffice {
             Console.WriteLine(app+" connected");
             var plugin=new FigureConnect();Array custom=null;
             plugin.OnConnection((object)w,0,null,ref custom);
-            foreach(var mode in new[]{"Matplotlib","Replace"}){
+            string expected=null;
+            for(int round=0;round<3;round++){
+                string mode=round==0?"Matplotlib":"Replace";
                 plugin.Run(mode,dir=>{
+                    string data=Path.Combine(dir,"figure.txt");
+                    if(round>0 && File.ReadAllText(data)!=expected)throw new Exception("Embedded source mismatch");
+                    if(round==1){
+                        expected="175\n1\n# tensão αΩ "+new string('a',20000)+"\n"+File.ReadAllText("app/examples/Schemdraw.py").Replace("\r","");
+                        File.WriteAllText(data,expected);
+                    }
                     var info=new System.Diagnostics.ProcessStartInfo("app\\CheckStudio.exe",
-                        "\""+dir+"\" "+(mode=="Replace"?"Schemdraw":"Matplotlib")){UseShellExecute=false};
+                        "\""+dir+"\" "+mode){UseShellExecute=false};
                     using(var p=System.Diagnostics.Process.Start(info)){
                         if(!p.WaitForExit(90000) || p.ExitCode!=0)throw new Exception("Preview failed");
                     }
+                    string result=File.ReadAllText(data);
+                    if(round>0 && result!=expected)throw new Exception("Editor restore mismatch");
+                    expected=result;
                 });
                 dynamic photos;
                 if(app=="Word")photos=d.InlineShapes;
@@ -34,12 +45,14 @@ class CheckOffice {
                 dynamic item=photos.Item(1);
                 Console.WriteLine(mode+" "+item.Width+" x "+item.Height+" "+item.AlternativeText);
                 if(Math.Abs(item.Width-340.16)>2)throw new Exception("Width");
-                if(mode=="Matplotlib"){
+                if(round<2){
                     string path=Path.GetFullPath("Example-"+app+"-"+Guid.NewGuid().ToString("N"));
                     if(app=="Word")d.SaveAs2(path+".docx",16,AddToRecentFiles:false);
                     else if(app=="Excel")d.SaveAs(path+".xlsx",51);
                     else d.SaveAs(path+".pptx",24);
-                    item.Select();
+                    if(app=="PowerPoint"){d.Close();d=w.Presentations.Open(path+".pptx");d.Slides[1].Shapes.Item(1).Select();}
+                    else if(app=="Word"){d.Close(false);d=w.Documents.Open(path+".docx",AddToRecentFiles:false);d.InlineShapes[1].Select();}
+                    else {d.Close(false);d=w.Workbooks.Open(path+".xlsx");d.ActiveSheet.Shapes.Item(1).Select();}
                 }
             }
             Console.WriteLine("OK");return 0;

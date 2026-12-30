@@ -41,12 +41,38 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
           <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Run the script to preview a PNG.'/>
           <button id='pfCircuit' label='Schemdraw' imageMso='ShapesInsertGallery' size='large' onAction='Circuit' supertip='Start with a circuit example.'/>
           </group><group id='pfUpdate' label='Selected picture'>
-          <button id='pfReplace' label='Replace PNG' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Open your saved script or paste new code. The original width is preserved.'/>
+          <button id='pfReplace' label='Edit Figure' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Edit embedded Python or supply a script for an older picture. The original width is preserved.'/>
           </group></tab></tabs></ribbon></customUI>";
     }
     public void Plot(object c){Run("Matplotlib");}
     public void Circuit(object c){Run("Schemdraw");}
     public void ReplaceFigure(object c){Run("Replace");}
+
+    const string Tag="PYTHONFIGURES_V1", Prefix="PythonFigures:v1:";
+    // PowerPoint uppercases tag values, so use case-independent hex there.
+    static string ReadSource(dynamic pic,bool ppt){
+        // Normal Office paste preserves Title across hosts, but drops PowerPoint tags.
+        string title=pic.Title;
+        if(title!=null && title.StartsWith(Prefix,StringComparison.Ordinal))
+            return new System.Text.UTF8Encoding(false,true).GetString(Convert.FromBase64String(title.Substring(Prefix.Length)));
+        if(ppt){
+            string hex=pic.Tags.Item(Tag);
+            if(string.IsNullOrEmpty(hex))return null;
+            if(hex.Length%2!=0)throw new InvalidDataException("Incomplete Python figure data.");
+            var bytes=new byte[hex.Length/2];
+            for(int i=0;i<bytes.Length;i++)bytes[i]=Convert.ToByte(hex.Substring(i*2,2),16);
+            return new System.Text.UTF8Encoding(false,true).GetString(bytes);
+        }
+        return null;
+    }
+    static void Embed(dynamic pic,bool ppt,string source){
+        try{
+            byte[] bytes=System.Text.Encoding.UTF8.GetBytes(source);
+            if(ppt)pic.Tags.Add(Tag,BitConverter.ToString(bytes).Replace("-",""));
+            pic.Title=Prefix+Convert.ToBase64String(bytes);
+            if(ReadSource(pic,false)!=source)throw new InvalidDataException("Office did not retain the full script.");
+        }catch{pic.Delete();throw;}
+    }
 
     internal void Run(string mode,Action<string> test=null){
         if(busy)return;
@@ -101,6 +127,11 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
             }
             if(replace && !word && old.Type!=13)throw new Exception(select);
             Directory.CreateDirectory(dir);
+            string data=Path.Combine(dir,"figure.txt");
+            if(replace){
+                string previous=ReadSource(old,ppt);
+                if(previous!=null)File.WriteAllText(data,previous);
+            }
             if(test!=null)test(dir);
             else{
                 string exe=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"FigureStudio.exe");
@@ -110,6 +141,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                     if(p.ExitCode!=0)throw new Exception("The Python editor closed unexpectedly.");
                 }
             }
+            string source=File.ReadAllText(data);
             string file=Path.Combine(dir,"figure.png");
             float width=replace?(float)old.Width:int.Parse(File.ReadAllText(Path.Combine(dir,"width")))*72f/25.4f;
             float aspect;
@@ -122,6 +154,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                     pic.LockAspectRatio=-1;
                     pic.Width=width;
                     pic.AlternativeText="Python figure";
+                    Embed(pic,ppt,source);
                     if(replace)old.Delete();
                     pic.Range.Select();
                 }finally{app.UndoRecord.EndCustomRecord();}
@@ -131,6 +164,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                 dynamic pic=target.Shapes.AddPicture(file,0,-1,left,top,width,width*aspect);
                 pic.LockAspectRatio=-1;
                 pic.AlternativeText="Python figure";
+                Embed(pic,ppt,source);
                 if(replace)old.Delete();
                 pic.Select();
             }
@@ -143,4 +177,3 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
         }
     }
 }
-

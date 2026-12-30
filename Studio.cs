@@ -78,8 +78,9 @@ partial class Studio : Form {
             }
         };
         var close=Btn("Cancel",698,586,110,R|B);close.Click+=delegate {Close();};
-        insert=Btn(mode=="Replace"?"Replace PNG":"Insert PNG",817,586,185,R|B,true);
+        insert=Btn(mode=="Replace"?"Update Figure":"Insert PNG",817,586,185,R|B,true);
         insert.Click+=delegate {TryIO(()=>{
+            File.WriteAllText(Path.Combine(folder,"figure.txt"),dpi.Value+"\n"+(clear.Checked?"1":"0")+"\n"+code.Text);
             File.WriteAllBytes(Path.Combine(folder,"figure.png"),image);
             File.WriteAllText(Path.Combine(folder,"width"),((int)(width.Value*10)).ToString());
             DialogResult=DialogResult.OK;
@@ -90,8 +91,23 @@ partial class Studio : Form {
         KeyPreview=true;
         KeyDown+=(s,e)=>{if(e.KeyCode==Keys.F5){e.SuppressKeyPress=true;if(active==null)run.PerformClick();}};
         FormClosing+=(s,e)=>{if(active!=null){Stop();e.Cancel=true;}else if(DialogResult!=DialogResult.OK && !Discard())e.Cancel=true;};
-        LoadCode(Example(mode=="Schemdraw"?"Schemdraw":"Matplotlib"));
-        Shown+=delegate {code.Focus();code.SelectAll();};
+        if(mode=="Replace"){
+            string data=Path.Combine(folder,"figure.txt");
+            if(File.Exists(data)){
+                var fields=File.ReadAllText(data).Split(new[]{'\n'},3);
+                int resolution;
+                if(fields.Length!=3 || !int.TryParse(fields[0],out resolution) || resolution<72 || resolution>600 ||
+                   (fields[1]!="0" && fields[1]!="1") || fields[2].Contains("\0"))
+                    throw new InvalidDataException("Invalid embedded Python figure.");
+                dpi.Value=resolution;
+                clear.Checked=fields[1]=="1";
+                LoadCode(fields[2]);
+                log.Text="Review the embedded code before pressing F5. Only run code you trust.";
+            }else{
+                log.Text="No embedded Python found. Open a .py file or paste code, then press F5 and Update Figure to embed it.";
+            }
+        }else LoadCode(Example(mode=="Schemdraw"?"Schemdraw":"Matplotlib"));
+        Shown+=delegate {code.Focus();if(mode!="Replace")code.SelectAll();};
     }
     void TryIO(Action action){try{action();}catch(Exception ex){log.Text=ex.Message;}}
     void Stop(){try{if(!active.HasExited)active.Kill();}catch(InvalidOperationException){}}
@@ -120,7 +136,7 @@ partial class Studio : Form {
                 using(var ms=new MemoryStream(result))
                 using(var bmp=Image.FromStream(ms))picture.Image=new Bitmap(bmp);
                 image=result;
-                log.Text=picture.Image.Width+" × "+picture.Image.Height+" px  ·  Only the PNG will be inserted. Save .py to keep your code.\r\n"+output+error;
+                log.Text=picture.Image.Width+" × "+picture.Image.Height+" px  ·  The document will include your Python code. Remove secrets before sharing.\r\n"+output+error;
             }
         }catch(Exception ex){
             log.Text=ex.Message.Replace("\r\n","\n").Replace("\n","\r\n");
@@ -134,6 +150,7 @@ partial class Studio : Form {
     [STAThread] static int Main(string[] args){
         if(args.Length!=2)return 2;
         Application.EnableVisualStyles();
-        using(var editor=new Studio(args[0],args[1]))return editor.ShowDialog()==DialogResult.OK?0:1;
+        try{using(var editor=new Studio(args[0],args[1]))return editor.ShowDialog()==DialogResult.OK?0:1;}
+        catch(InvalidDataException ex){MessageBox.Show(ex.Message,"Python Figures");return 1;}
     }
 }
