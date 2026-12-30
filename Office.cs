@@ -22,6 +22,7 @@ public interface IRibbonExtensibility {
 public interface IFigureCommands {
     [DispId(201)] void Plot(object control);
     [DispId(202)] void Circuit(object control);
+    [DispId(204)] void CopyCode(object control);
     [DispId(203)] void ReplaceFigure(object control);
 }
 [Guid("554764AF-2CE0-4353-88B8-B20386EB5313"),ProgId("PythonFigures.Connect"),
@@ -38,14 +39,16 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
         return @"<customUI xmlns='http://schemas.microsoft.com/office/2006/01/customui'>
           <ribbon><tabs><tab id='pfMain' label='Python Figures'>
           <group id='pfCreate' label='New figure'>
-          <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Run the script to preview a PNG.'/>
+          <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Preview the result, then insert an SVG or PNG.'/>
           <button id='pfCircuit' label='Schemdraw' imageMso='ShapesInsertGallery' size='large' onAction='Circuit' supertip='Start with a circuit example.'/>
           </group><group id='pfUpdate' label='Selected picture'>
           <button id='pfReplace' label='Edit Figure' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Edit embedded Python or supply a script for an older picture. The original width is preserved.'/>
+          <button id='pfCopyCode' label='Copy Python Code' imageMso='Copy' size='large' onAction='CopyCode' supertip='Copy the selected figure script without running Python.'/>
           </group></tab></tabs></ribbon></customUI>";
     }
     public void Plot(object c){Run("Matplotlib");}
     public void Circuit(object c){Run("Schemdraw");}
+    public void CopyCode(object c){Run("Copy");}
     public void ReplaceFigure(object c){Run("Replace");}
 
     const string Tag="PYTHONFIGURES_V1", Prefix="PythonFigures:v1:";
@@ -80,7 +83,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
         string dir=Path.Combine(Path.GetTempPath(),"PythonFigures-"+Guid.NewGuid().ToString("N"));
         try{
             string name=app.Name;
-            bool word=name.Contains("Word"), ppt=name.Contains("PowerPoint"), replace=mode=="Replace";
+            bool word=name.Contains("Word"), ppt=name.Contains("PowerPoint"), replace=mode=="Replace" || mode=="Copy";
             dynamic target=null,old=null;
             float left=0,top=0,maxW=1400,maxH=1400;
             const string select="Select one picture to replace.";
@@ -90,7 +93,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                 if(replace){
                     if(target.InlineShapes.Count!=1)throw new Exception("Select one inline picture.");
                     old=target.InlineShapes[1];
-                    if(old.Type!=3)throw new Exception(select);
+                    if(old.Type!=3 && old.Type!=17)throw new Exception(select);
                     target=old.Range.Duplicate;
                 }
                 target.Collapse(0);
@@ -125,7 +128,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                     left=(float)app.ActiveCell.Left;top=(float)app.ActiveCell.Top;
                 }
             }
-            if(replace && !word && old.Type!=13)throw new Exception(select);
+            if(replace && !word && old.Type!=13 && old.Type!=28)throw new Exception(select);
             Directory.CreateDirectory(dir);
             string data=Path.Combine(dir,"figure.txt");
             if(replace){
@@ -141,12 +144,15 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                     if(p.ExitCode!=0)throw new Exception("The Python editor closed unexpectedly.");
                 }
             }
+            if(mode=="Copy")return;
             string source=File.ReadAllText(data);
             string file=Path.Combine(dir,"figure.png");
-            float width=replace?(float)old.Width:int.Parse(File.ReadAllText(Path.Combine(dir,"width")))*72f/25.4f;
+            float width=replace?(float)old.Width:120f*72f/25.4f;
             float aspect;
             using(var png=Image.FromFile(file))aspect=(float)png.Height/png.Width;
-            width=Math.Min(width,Math.Min(maxW,maxH/aspect));
+            string svg=Path.Combine(dir,"figure.svg");
+            if(File.Exists(svg))file=svg;
+            if(!replace)width=Math.Min(width,Math.Min(maxW,maxH/aspect));
             if(word){
                 app.UndoRecord.StartCustomRecord("Python Figures");
                 try{

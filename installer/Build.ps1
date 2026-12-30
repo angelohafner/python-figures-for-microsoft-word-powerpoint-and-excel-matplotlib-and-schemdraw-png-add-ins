@@ -9,14 +9,16 @@ Set-Location $PSScriptRoot
 $src=Join-Path $PSScriptRoot 'payload'
 New-Item -ItemType Directory -Force "$src\Iguana","$src\Figures\examples","$src\Examples" | Out-Null
 foreach($n in 'Editor.exe','Iguana.dll','LICENSE.txt','WpfMath.dll','WpfMath.Shared.dll'){Copy-Item "$Iguana\bin\$n" "$src\Iguana" -Force}
-foreach($n in 'PythonFigures.dll','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){Copy-Item "$Figures\app\$n" "$src\Figures\$n" -Force}
+foreach($n in 'ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','PythonFigures.dll','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){Copy-Item "$Figures\app\$n" "$src\Figures\$n" -Force}
 foreach($n in 'RC-example.docx','RC-equation.tex','RC-baseline.py','RC-circuit.py','compare_rc.py'){Copy-Item "$Iguana\examples\rc-circuit\$n" "$src\Examples" -Force}
 $code=Get-Content "$Figures\Studio.cs" -Encoding UTF8 -Raw
 $code=$code -replace 'Path.Combine\(Environment.GetFolderPath\(Environment.SpecialFolder.LocalApplicationData\),\s*"PythonFigures","python313","python.exe"\)','Path.GetFullPath(Path.Combine(AppDir,"..","Python","python.exe"))'
 if($code -notmatch 'Path.Combine\(AppDir,"\.\.","Python","python.exe"\)'){throw "Unexpected Studio.cs"}
 $code=$code.Replace('-I -X utf8', '-I -B -X utf8')
 Set-Content Studio.local.cs $code -Encoding UTF8
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /out:payload\Figures\FigureStudio.exe Studio.local.cs
+$wpf="$env:windir\Microsoft.NET\Framework64\v4.0.30319\WPF"
+$editorRefs=@("/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:payload\Figures\ICSharpCode.AvalonEdit.dll")
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @editorRefs /nologo /codepage:65001 /target:winexe /out:payload\Figures\FigureStudio.exe Studio.local.cs
 if($LASTEXITCODE){throw "Compilation failed"}
 @('python313.zip','.','packages','import site')|Set-Content python313._pth -Encoding ascii
 $files=foreach($row in Get-Content packages.lock){

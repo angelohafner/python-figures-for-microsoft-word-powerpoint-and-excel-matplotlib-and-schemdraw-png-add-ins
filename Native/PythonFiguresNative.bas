@@ -19,6 +19,7 @@ Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     Select Case control.Id
         Case "pfNativePlot": PFMatplotlib
         Case "pfNativeCircuit": PFSchemdraw
+        Case "pfNativeCopy": PFCopyCode
         Case "pfNativeReplace": PFReplacePNG
     End Select
 End Sub
@@ -31,12 +32,16 @@ Public Sub PFSchemdraw()
     RenderPicture "Schemdraw"
 End Sub
 
+Public Sub PFCopyCode()
+    RenderPicture "Copy"
+End Sub
+
 Public Sub PFReplacePNG()
     RenderPicture "Replace"
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.1 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.2 - " & Application.Name
 End Function
 
 Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
@@ -100,18 +105,18 @@ Private Sub RenderPicture(ByVal mode As String)
     Dim host As Object, target As Object, oldPic As Object, pic As Object
     Dim page As Object, cell As Object, fs As Object, shell As Object
     Dim isWord As Boolean, isSlides As Boolean, replacing As Boolean, undo As Boolean
-    Dim editor As String, root As String, folder As String, png As String
+    Dim editor As String, root As String, folder As String, pictureFile As String
     Dim status As Long, widthPt As Single, maxW As Single, maxH As Single
     Dim x As Single, y As Single, heightPt As Single, working As Boolean
     Dim sourcePath As String, pending As Boolean
-    Dim msg As String, f As Object, chosen As Object
+    Dim msg As String, chosen As Object
     If busy Then Exit Sub
     busy = True
     On Error GoTo Failed
     Set host = Application
     isWord = InStr(host.Name, "Word") > 0
     isSlides = InStr(host.Name, "PowerPoint") > 0
-    replacing = mode = "Replace"
+    replacing = (mode = "Replace" Or mode = "Copy")
     maxW = 1400
     maxH = 1400
     If isWord Then
@@ -120,7 +125,7 @@ Private Sub RenderPicture(ByVal mode As String)
         If replacing Then
             If target.InlineShapes.Count <> 1 Then Err.Raise 5, , "Select one inline picture."
             Set oldPic = target.InlineShapes(1)
-            If oldPic.Type <> 3 Then Err.Raise 5, , "Select one embedded picture."
+            If oldPic.Type <> 3 And oldPic.Type <> 17 Then Err.Raise 5, , "Select one embedded picture."
             Set target = oldPic.Range.Duplicate
         End If
         target.Collapse 0
@@ -159,7 +164,7 @@ Private Sub RenderPicture(ByVal mode As String)
     If replacing And Not isWord Then
         If chosen.Count <> 1 Then Err.Raise 5, , "Select one picture."
         Set oldPic = chosen.Item(1)
-        If oldPic.Type <> 13 Then Err.Raise 5, , "Select one embedded picture."
+        If oldPic.Type <> 13 And oldPic.Type <> 28 Then Err.Raise 5, , "Select one embedded picture."
         x = oldPic.Left
         y = oldPic.Top
     End If
@@ -169,7 +174,7 @@ Private Sub RenderPicture(ByVal mode As String)
     If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
     End If
-    If Not fs.FileExists(root & "\app\native-editor-1.1.txt") Then
+    If Not fs.FileExists(root & "\app\native-editor-1.2.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the updated native ZIP before editing figures."
     End If
     folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)
@@ -180,29 +185,29 @@ Private Sub RenderPicture(ByVal mode As String)
     Set shell = CreateObject("WScript.Shell")
     status = shell.Run("""" & editor & """ """ & folder & """ " & mode, 1, True)
     If status = 1 Then GoTo Finish
-    png = folder & "\figure.png"
-    If status <> 0 Or Not fs.FileExists(png) Then Err.Raise 5, , "The editor did not return a PNG."
+    If mode = "Copy" And status = 0 Then GoTo Finish
+    pictureFile = folder & "\figure.png"
+    If fs.FileExists(folder & "\figure.svg") Then pictureFile = folder & "\figure.svg"
+    If status <> 0 Or Not fs.FileExists(pictureFile) Then Err.Raise 5, , "The editor did not return an image."
     If Not fs.FileExists(sourcePath) Then Err.Raise 5, , "Update the editor by running PrepareEditor.cmd from the new ZIP."
     If replacing Then
         widthPt = oldPic.Width
     Else
-        Set f = fs.OpenTextFile(folder & "\width", 1)
-        widthPt = CSng(f.ReadAll) * 72 / 25.4
-        f.Close
+        widthPt = 120 * 72 / 25.4
     End If
-    If widthPt > maxW Then widthPt = maxW
+    If Not replacing And widthPt > maxW Then widthPt = maxW
     If isWord Then
         host.UndoRecord.StartCustomRecord "Python Figures"
         undo = True
-        Set pic = target.InlineShapes.AddPicture(png, False, True, target)
+        Set pic = target.InlineShapes.AddPicture(pictureFile, False, True, target)
     Else
-        Set pic = target.Shapes.AddPicture(png, 0, -1, x, y, -1, -1)
+        Set pic = target.Shapes.AddPicture(pictureFile, 0, -1, x, y, -1, -1)
     End If
     pending = True
     EmbedSource pic, isSlides, sourcePath
     pic.LockAspectRatio = -1
     pic.Width = widthPt
-    If pic.Height > maxH Then pic.Height = maxH
+    If Not replacing And pic.Height > maxH Then pic.Height = maxH
     pic.AlternativeText = "Python figure"
     If isSlides And Not replacing Then
         pic.Left = (maxW - pic.Width) / 2

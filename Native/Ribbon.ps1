@@ -6,10 +6,11 @@ $xml=@'
   <ribbon><tabs><tab id="pfNativeTab" label="Python Figures" getVisible="PFNativeVisible">
     <group id="pfNativeNew" label="New figure">
       <button id="pfNativePlot" label="Matplotlib" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
-      <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the PNG."/>
+      <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the figure."/>
     </group>
     <group id="pfNativeUpdate" label="Selected picture">
       <button id="pfNativeReplace" label="Edit Figure" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Edit the embedded Python code or supply a script for an older picture."/>
+      <button id="pfNativeCopy" label="Copy Python Code" imageMso="Copy" size="large" onAction="PFNativeClick" supertip="Copy the script without running Python."/>
     </group>
   </tab></tabs></ribbon>
 </customUI>

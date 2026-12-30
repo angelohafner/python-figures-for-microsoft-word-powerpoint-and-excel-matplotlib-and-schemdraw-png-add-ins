@@ -9,12 +9,25 @@ using System.Threading.Tasks;
 partial class Studio : Form {
     readonly string folder;
     static readonly string AppDir=AppDomain.CurrentDomain.BaseDirectory;
-    readonly RichTextBox code=new RichTextBox {Font=new Font("Consolas",11),AcceptsTab=true,WordWrap=false,
-        DetectUrls=false,BorderStyle=BorderStyle.None,BackColor=Color.FromArgb(22,38,52),ForeColor=Color.WhiteSmoke};
+    readonly ICSharpCode.AvalonEdit.TextEditor code=new ICSharpCode.AvalonEdit.TextEditor {
+        FontFamily=new System.Windows.Media.FontFamily("Consolas"),FontSize=15,ShowLineNumbers=true,
+        SyntaxHighlighting=ICSharpCode.AvalonEdit.Highlighting.HighlightingManager.Instance.GetDefinition("Python"),
+        Background=System.Windows.Media.Brushes.White,Padding=new System.Windows.Thickness(5),
+        HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto};
+    readonly Panel canvas=new Panel {AutoScroll=true,BackColor=Color.White};
+    readonly CheckBox vector=new CheckBox {Text="Insert as SVG",Checked=true,Enabled=false};
+    readonly Button exportSvg;
+    byte[] svg;
+    double zoom=1;
+    void ScalePreview(double factor){
+        zoom=Math.Max(1,Math.Min(8,factor));
+        canvas.AutoScrollPosition=Point.Empty;
+        picture.Size=new Size((int)(canvas.ClientSize.Width*zoom),(int)(canvas.ClientSize.Height*zoom));
+    }
+    void ScaleCode(int delta){code.FontSize=delta==0?15:Math.Max(9,Math.Min(36,code.FontSize+delta));}
     readonly PictureBox picture=new PictureBox {SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White};
     readonly TextBox log=new TextBox {Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BorderStyle=BorderStyle.None};
     readonly NumericUpDown dpi=new NumericUpDown {Minimum=72, Maximum=600, Value=300, Increment=25};
-    readonly NumericUpDown width=new NumericUpDown {Minimum=1,Maximum=40,Value=12,DecimalPlaces=1,Increment=0.5m};
     readonly CheckBox clear=new CheckBox {Text="Transparent"};
     readonly Button run,save,insert;
     Process active;
@@ -38,15 +51,15 @@ partial class Studio : Form {
     string Example(string name){return File.ReadAllText(Path.Combine(AppDir,"examples",name+".py"));}
     bool Discard(){return !dirty || MessageBox.Show(this,"Discard unsaved Python changes?","Python Figures",
         MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes;}
-    void LoadCode(string text){code.Text=text;code.ClearUndo();dirty=false;code.Focus();}
+    void LoadCode(string text){code.Text=text;code.Document.UndoStack.ClearAll();dirty=false;code.Focus();}
     void ResetImage(){
-        image=null;insert.Enabled=save.Enabled=false;
+        image=svg=null;vector.Visible=true;vector.Enabled=exportSvg.Enabled=insert.Enabled=save.Enabled=false;
         if(picture.Image!=null){picture.Image.Dispose();picture.Image=null;}
         log.Text="Press F5 to preview. Only run code you trust. Python runs locally with your account permissions.";
     }
     Studio(string path,string mode){
         folder=path;
-        Text="Python Figures  /  "+mode;
+        Text="Python Figures 1.2  /  "+(mode=="Replace"?"Edit Figure":mode);
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);
         BackColor=Color.FromArgb(241,245,247);
         ClientSize=new Size(1020,640);MinimumSize=new Size(1010,530);StartPosition=FormStartPosition.CenterScreen;
@@ -65,12 +78,41 @@ partial class Studio : Form {
         Btn("Schemdraw",363,14,120).Click+=delegate {if(Discard())LoadCode(Example("Schemdraw"));};
         LabelAt("DPI",538,17,36,T|R); Add(dpi,577,18,74,27,T|R);Add(clear,671,17,138,28,T|R);
         run=Btn("Run && Preview  ·  F5",817,14,185,T|R,true);
-        LabelAt("PYTHON",18,57,200);LabelAt("PNG PREVIEW",538,57,230,T|R);
-        Add(code,18,90,500,383,LR|T|B);
-        Add(picture,538,90,464,383,T|R|B);
+        LabelAt("PYTHON",18,55,93);
+        Btn("Copy Code",115,52,116).Click+=delegate {TryIO(()=>CopyText(code.Text));};
+        Btn("A−",360,52,46).Click+=delegate {ScaleCode(-2);};
+        Btn("100%",410,52,58).Click+=delegate {ScaleCode(0);};
+        Btn("A+",472,52,46).Click+=delegate {ScaleCode(2);};
+        LabelAt("PREVIEW",538,55,138,T|R);
+        Btn("−",842,52,46,T|R).Click+=delegate {ScalePreview(zoom/1.4);};
+        Btn("Fit",892,52,60,T|R).Click+=delegate {ScalePreview(1);};
+        Btn("+",956,52,46,T|R).Click+=delegate {ScalePreview(zoom*1.4);};
+        code.Options.ConvertTabsToSpaces=true;
+        code.Options.IndentationSize=4;
+        code.Options.EnableHyperlinks=false;
+        code.Options.EnableEmailHyperlinks=false;
+        code.PreviewKeyDown+=(s,e)=>{
+            if(e.Key==System.Windows.Input.Key.F5){e.Handled=true;if(active==null)run.PerformClick();}
+        };
+        code.PreviewMouseWheel+=(s,e)=>{
+            if((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control)!=0){
+                e.Handled=true;ScaleCode(e.Delta>0?2:-2);
+            }
+        };
+        var host=new System.Windows.Forms.Integration.ElementHost {Child=code};
+        Add(host,18,94,500,379,LR|T|B);
+        Add(canvas,538,94,464,379,T|R|B);
+        canvas.Controls.Add(picture);
+        canvas.SizeChanged+=delegate {ScalePreview(zoom);};
+        ScalePreview(1);
         Add(log,18,488,984,80,LR|B);
-        LabelAt("Width (cm)",18,591,95,L|B);Add(width,116,592,76,28,L|B);
-        if(mode=="Replace"){width.Visible=false;Controls[Controls.Count-2].Text="Width kept";}
+        Add(vector,18,588,180,30,L|B);
+        exportSvg=Btn("Save SVG",436,586,120,R|B);
+        exportSvg.Click+=delegate {
+            using(var d=new SaveFileDialog{Filter="SVG image|*.svg",FileName="figure.svg"}){
+                if(d.ShowDialog()==DialogResult.OK)TryIO(()=>File.WriteAllBytes(d.FileName,svg));
+            }
+        };
         save=Btn("Save PNG",567,586,120,R|B);
         save.Click+=delegate {
             using(var d=new SaveFileDialog{Filter="PNG image|*.png",FileName="figure.png"}){
@@ -78,11 +120,13 @@ partial class Studio : Form {
             }
         };
         var close=Btn("Cancel",698,586,110,R|B);close.Click+=delegate {Close();};
-        insert=Btn(mode=="Replace"?"Update Figure":"Insert PNG",817,586,185,R|B,true);
+        insert=Btn(mode=="Replace"?"Update Figure":"Insert Figure",817,586,185,R|B,true);
         insert.Click+=delegate {TryIO(()=>{
             File.WriteAllText(Path.Combine(folder,"figure.txt"),dpi.Value+"\n"+(clear.Checked?"1":"0")+"\n"+code.Text);
             File.WriteAllBytes(Path.Combine(folder,"figure.png"),image);
-            File.WriteAllText(Path.Combine(folder,"width"),((int)(width.Value*10)).ToString());
+            // Older standalone 1.1 add-ins can share the updated native editor.
+            File.WriteAllText(Path.Combine(folder,"width"),"120");
+            if(svg!=null && vector.Checked)File.WriteAllBytes(Path.Combine(folder,"figure.svg"),svg);
             DialogResult=DialogResult.OK;
         });};
         code.TextChanged+=delegate {dirty=true;ResetImage();};
@@ -124,7 +168,7 @@ partial class Studio : Form {
                 RedirectStandardError=true,RedirectStandardOutput=true,StandardErrorEncoding=Encoding.UTF8,
                 StandardOutputEncoding=Encoding.UTF8};
             log.Text="Rendering locally…";run.Text="Stop";
-            code.ReadOnly=true;dpi.Enabled=clear.Enabled=false;
+            code.IsReadOnly=true;dpi.Enabled=clear.Enabled=false;
             foreach(Control item in Controls)if(item is Button && item!=run)item.Enabled=false;
             using(var p=Process.Start(info)){
                 active=p;
@@ -136,21 +180,39 @@ partial class Studio : Form {
                 using(var ms=new MemoryStream(result))
                 using(var bmp=Image.FromStream(ms))picture.Image=new Bitmap(bmp);
                 image=result;
-                log.Text=picture.Image.Width+" × "+picture.Image.Height+" px  ·  The document will include your Python code. Remove secrets before sharing.\r\n"+output+error;
+                string svgPath=Path.Combine(job,"result.svg");
+                if(File.Exists(svgPath))svg=File.ReadAllBytes(svgPath);
+                ScalePreview(1);
+                log.Text=picture.Image.Width+" × "+picture.Image.Height+(svg==null?" px  ·  PNG only":" px  ·  SVG available")+"  ·  The document will include your Python code. Remove secrets before sharing.\r\n"+output+error;
             }
         }catch(Exception ex){
             log.Text=ex.Message.Replace("\r\n","\n").Replace("\n","\r\n");
             log.SelectionStart=log.TextLength;log.ScrollToCaret();
         }finally{
-            active=null;run.Text="Run && Preview  ·  F5";code.ReadOnly=false;dpi.Enabled=clear.Enabled=true;
+            active=null;run.Text="Run && Preview  ·  F5";code.IsReadOnly=false;dpi.Enabled=clear.Enabled=true;
             foreach(Control item in Controls)if(item is Button)item.Enabled=true;
+            vector.Visible=image==null || svg!=null;
+            vector.Enabled=exportSvg.Enabled=svg!=null;
             insert.Enabled=save.Enabled=image!=null;
         }
+    }
+    static void CopyText(string text){
+        if(string.IsNullOrEmpty(text))throw new InvalidDataException("No Python code to copy.");
+        Clipboard.SetDataObject(text,true,5,100);
+    }
+    internal static int CopySource(string path){
+        string file=Path.Combine(path,"figure.txt");
+        if(!File.Exists(file))throw new InvalidDataException("The selected picture has no embedded Python code.");
+        var fields=File.ReadAllText(file).Split(new[]{'\n'},3);
+        if(fields.Length!=3)throw new InvalidDataException("Invalid embedded Python figure.");
+        CopyText(fields[2]);
+        return 0;
     }
     [STAThread] static int Main(string[] args){
         if(args.Length!=2)return 2;
         Application.EnableVisualStyles();
-        try{using(var editor=new Studio(args[0],args[1]))return editor.ShowDialog()==DialogResult.OK?0:1;}
-        catch(InvalidDataException ex){MessageBox.Show(ex.Message,"Python Figures");return 1;}
+        try{if(args[1]=="Copy")return CopySource(args[0]);
+            using(var editor=new Studio(args[0],args[1]))return editor.ShowDialog()==DialogResult.OK?0:1;}
+        catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");return 1;}
     }
 }

@@ -33,6 +33,7 @@ class CheckOffice {
                     using(var p=System.Diagnostics.Process.Start(info)){
                         if(!p.WaitForExit(90000) || p.ExitCode!=0)throw new Exception("Preview failed");
                     }
+                    if(!File.Exists(Path.Combine(dir,"figure.svg")))throw new Exception("Missing vector output");
                     string result=File.ReadAllText(data);
                     if(round>0 && result!=expected)throw new Exception("Editor restore mismatch");
                     expected=result;
@@ -44,7 +45,8 @@ class CheckOffice {
                 if(photos.Count!=1)throw new Exception("Count "+photos.Count);
                 dynamic item=photos.Item(1);
                 Console.WriteLine(mode+" "+item.Width+" x "+item.Height+" "+item.AlternativeText);
-                if(Math.Abs(item.Width-340.16)>2)throw new Exception("Width");
+                if(Math.Abs(item.Width-(round==0?340.16:271.0))>2)throw new Exception("Width");
+                if(round==0)item.Width=271f;
                 if(round<2){
                     string path=Path.GetFullPath("Example-"+app+"-"+Guid.NewGuid().ToString("N"));
                     if(app=="Word")d.SaveAs2(path+".docx",16,AddToRecentFiles:false);

@@ -15,7 +15,7 @@ if($Remove){
 }
 & "$PSScriptRoot\Runtime.ps1"
 New-Item -ItemType Directory -Force -Path "$dest\examples" | Out-Null
-foreach($file in 'PythonFigures.dll','FigureStudio.exe','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){
+foreach($file in 'PythonFigures.dll','ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','FigureStudio.exe','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){
     Copy-Item -LiteralPath "$PSScriptRoot\app\$file" -Destination "$dest\$file" -Force
 }
 $dll=Join-Path $dest 'PythonFigures.dll'
@@ -37,7 +37,7 @@ Set-ItemProperty $server CodeBase ([uri]$dll).AbsoluteUri
 foreach($key in $keys){
     New-Item -Path $key -Force | Out-Null
     Set-ItemProperty $key FriendlyName 'Python Figures'
-    Set-ItemProperty $key Description 'Render Python plots and circuits as embedded PNG pictures.'
+    Set-ItemProperty $key Description 'Render Python plots and circuits as editable SVG or PNG pictures.'
     New-ItemProperty $key LoadBehavior -PropertyType DWord -Value 3 -Force | Out-Null
 }
 Write-Host 'Installed. Restart Word, Excel and PowerPoint to see Python Figures.'

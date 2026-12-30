@@ -1,11 +1,13 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $csc="$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /codepage:65001 /target:winexe /out:app\FigureStudio.exe Studio.cs
+$wpf="$env:windir\Microsoft.NET\Framework64\v4.0.30319\WPF"
+$editorRefs=@("/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:app\ICSharpCode.AvalonEdit.dll")
+& $csc @editorRefs /nologo /codepage:65001 /target:winexe /out:app\FigureStudio.exe Studio.cs
 if($LASTEXITCODE){throw 'Editor compilation failed'}
 & $csc /nologo /codepage:65001 /target:library /out:app\PythonFigures.dll Office.cs
 if($LASTEXITCODE){throw 'Office add-in compilation failed'}
 & $csc /nologo /codepage:65001 /out:CheckOffice.exe Office.cs CheckOffice.cs
 if($LASTEXITCODE){throw 'Test compilation failed'}
-& $csc /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe Studio.cs CheckStudio.cs
+& $csc @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe Studio.cs CheckStudio.cs
 if($LASTEXITCODE){throw 'Preview test compilation failed'}

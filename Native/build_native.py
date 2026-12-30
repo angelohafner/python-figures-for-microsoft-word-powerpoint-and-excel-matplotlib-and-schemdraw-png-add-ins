@@ -46,7 +46,7 @@ def build():
             if b'Edit Figure' not in package.read("customUI/customUI.xml"):
                 raise ValueError("Missing Edit Figure in " + name)
         files.append(name)
-    for file in ["FigureStudio.exe", "render.py", "examples/Matplotlib.py", "examples/Schemdraw.py"]:
+    for file in ["ICSharpCode.AvalonEdit.dll", "AvalonEdit-LICENSE.txt", "FigureStudio.exe", "render.py", "examples/Matplotlib.py", "examples/Schemdraw.py"]:
         name = "app/" + file
         shutil.copyfile(HERE.parent / name, HERE / name)
         files.append(name)

@@ -4,8 +4,15 @@ partial class Studio {
     public static int Check(string[] args){
         Application.EnableVisualStyles();
         using(var window=new Studio(args[0],args[1])){
+            if(window.code.SyntaxHighlighting==null || !window.code.ShowLineNumbers)return 3;
             window.Shown+=async delegate {
+                window.ScaleCode(2);
+                if(window.code.FontSize!=17)throw new Exception("Code zoom");
+                window.ScaleCode(0);
                 await window.Generate();
+                window.ScalePreview(2);
+                if(window.picture.Width<=window.canvas.ClientSize.Width)throw new Exception("Preview zoom");
+                window.ScalePreview(1);
                 Console.WriteLine(window.log.Text);
                 if(window.insert.Enabled)window.insert.PerformClick();
                 else window.Close();

@@ -1,10 +1,10 @@
-# Python Figures 1.1 for Windows Office (VBA)
+# Python Figures 1.2 for Windows Office (VBA)
 
 Use the native add-in for each Office application. The three add-ins use one shared local editor and Python installation. They do not require COM registration.
 
 ## Before you start
 
-**Upgrading from 1.0?** Close Office and the editor. Extract the complete new ZIP and run **PrepareEditor.cmd** again. It reuses the existing native Python runtime and updates the shared editor. Replace all three add-ins or load them from the new folder. To switch to the native ribbon, uncheck Python Figures under File > Options > Add-ins > Manage > COM Add-ins > Go in each host, then restart it. While the COM edition is connected, the native tab stays hidden to avoid duplicates.
+**Upgrading from 1.0 or 1.1?** Close Office and the editor. Extract the complete new ZIP and run **PrepareEditor.cmd** again. It reuses the existing native Python runtime and updates the shared editor. Replace all three add-ins or load them from the new folder. To switch to the native ribbon, uncheck Python Figures under File > Options > Add-ins > Manage > COM Add-ins > Go in each host, then restart it. While the COM edition is connected, the native tab stays hidden to avoid duplicates.
 
 For a first installation, extract the full ZIP to a permanent folder. Run PrepareEditor.cmd once to download the private Python environment and copy the editor into %LOCALAPPDATA%\PythonFigures. This step requires internet access, curl.exe, and Windows x64 with .NET Framework 4.8. No Office add-in registration is performed by the helper.
 
@@ -20,10 +20,19 @@ Confirm the selection and make sure the add-in is checked. Keep the files in pla
 
 These add-ins contain unsigned VBA macros. Follow your organization's macro policy. Only use files and Python code you trust. Python runs with your Windows account permissions.
 
+## What changed in Python Figures 1.2
+
+- **Vector graphics.** Press **F5** to preview a plot or circuit. **Insert as SVG** is selected when Matplotlib or Schemdraw produces a vector version. Clear it to insert a PNG. **Save SVG** and **Save PNG** export separate files. Scripts that produce only pixels use PNG automatically. Photos and raster layers remain pixels inside SVG.
+- **Sizing in Office.** Choose **Insert Figure**, then drag a corner handle in Word, PowerPoint or Excel. New pictures start at 12 cm wide when space allows. **Update Figure** keeps the width you set and adjusts the height to the new proportions.
+- **Editor.** Python syntax highlighting and line numbers are on by default. Use **A− / A+** or **Ctrl + mouse wheel** to zoom the code. Use **− / +** and **Fit** to inspect the preview. Zoom affects only the editor.
+- **Copy code.** Select one picture and choose **Python Figures → Copy Python Code** to copy the embedded script without running it. Inside the editor, **Copy Code** copies the current text, including unsaved edits.
+
+Both editions read scripts embedded by 1.1. To continue working with an older Office installation that cannot edit SVG, clear **Insert as SVG** before inserting or updating a picture. The Office file keeps the editable script. Exported SVG and PNG files are for viewing and sharing.
+
 ## Create and edit
 
 1. Choose **Python Figures → Matplotlib** or **Schemdraw**. Use the example, paste code or choose **Open .py**.
-2. Review the script, press **F5** and choose **Insert PNG**. Save the Office file. The picture carries the script, DPI and transparency. Saving a separate Python file is optional.
+2. Review the script, press **F5** and choose **Insert Figure**. Save the Office file. The picture carries the script, DPI and transparency. Saving a separate Python file is optional.
 3. Select one picture and choose **Edit Figure**. Review and edit the restored code, press **F5**, then choose **Update Figure**. Save again. The editor runs Python only when you request a preview.
 
 ## Copy between Word, PowerPoint and Excel
@@ -41,24 +50,24 @@ The add-ins already include the module in `PythonFiguresNative.bas`. No manual i
 
 ## COM and VBA compatibility
 
-**Python Figures 1.1 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
+**Python Figures 1.2 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
 
 For example, copy a picture from PowerPoint running COM and paste it into Word running VBA. In Word, select the picture, choose **Python Figures → Edit Figure**, review the code, press **F5** and choose **Update Figure**. Save the document. A colleague using COM can reopen the updated figure without a separate `.py` file.
 
-**All 18 automated tests passed** in desktop Office for Windows. Each row shows two tests. The first edition in each column created the figure and the second edited it.
+**All 36 automated tests passed** in desktop Office for Windows. The first two result columns cover the 18 cross-edition tests. The last two cover the same workflows within a single edition. Each arrow points from the edition that created the figure to the one that edited it.
 
-| Created in | Edited in | COM → VBA | VBA → COM |
-| --- | --- | :---: | :---: |
-| Word | Word | ✅ Pass | ✅ Pass |
-| Word | PowerPoint | ✅ Pass | ✅ Pass |
-| Word | Excel | ✅ Pass | ✅ Pass |
-| PowerPoint | Word | ✅ Pass | ✅ Pass |
-| PowerPoint | PowerPoint | ✅ Pass | ✅ Pass |
-| PowerPoint | Excel | ✅ Pass | ✅ Pass |
-| Excel | Word | ✅ Pass | ✅ Pass |
-| Excel | PowerPoint | ✅ Pass | ✅ Pass |
-| Excel | Excel | ✅ Pass | ✅ Pass |
+| Created in | Edited in | COM → VBA | VBA → COM | COM → COM | VBA → VBA |
+| --- | --- | :---: | :---: | :---: | :---: |
+| Word | Word | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| Word | PowerPoint | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| Word | Excel | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| PowerPoint | Word | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| PowerPoint | PowerPoint | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| PowerPoint | Excel | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| Excel | Word | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| Excel | PowerPoint | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
+| Excel | Excel | ✅ Pass | ✅ Pass | ✅ Pass | ✅ Pass |
 
-The six same-application tests opened a copy of the original Office file with the other edition. The twelve cross-application tests used standard copy and paste. Each test saved and reopened the destination, verified the full script, DPI and transparency, then changed the Matplotlib plot and rendered it again. After a second save and reopen, the updated code and settings were intact, the PNG had changed and the picture was still 12 cm wide.
+The tests used copies of the original files within the same application and normal copy and paste between applications. One PowerPoint-to-Excel paste needed a retry. Each test resized the original picture to 271 points (about 9.56 cm), saved and reopened the destination, checked the script, DPI and transparency, and edited the Matplotlib plot. After saving and reopening again, the new script and settings were intact, the SVG paths had changed and the width was preserved.
 
-The tests called the COM commands and VBA macros directly with an automated editor. The VBA test copies changed only the editor path and error reporting. Ribbon clicks and Paste Special were outside the test scope.
+The tests called the COM commands and VBA macros directly. Test adapters selected an automated editor and reported errors to the test runner. Ribbon clicks and Paste Special were outside the test scope.
