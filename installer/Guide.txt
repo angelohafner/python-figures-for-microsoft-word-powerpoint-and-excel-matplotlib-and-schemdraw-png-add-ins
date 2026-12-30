@@ -1,4 +1,4 @@
-Iguana LaTeX and Python Figures 1.4
+Iguana LaTeX and Python Figures 1.5
 Windows desktop Office
 
 OPEN THE OFFLINE GUIDE
@@ -24,6 +24,21 @@ changing styles. Choose Original to use the script's own formatting.
 Under Defaults, save your preferred style, DPI, background, SVG option
 and editor text size. COM and VBA share these defaults on this PC.
 Edit Figure restores the individual picture settings.
+
+NUMBER AND CITE A PICTURE
+Select a picture. In Word put it in its own paragraph in the main text.
+Click Number Figure, give it a unique ID such as fig:rc, and save a caption.
+Place the cursor or select a slide or cell. Choose Cross-reference.
+After changes, use Update References. Insert List of Figures on a blank
+paragraph, slide or worksheet area. Use Manage Figures to find pictures.
+References belong to each file. Number pasted copies at their destination.
+
+APPEARANCE AND RECOVERY
+Use Appearance with Matplotlib 2D plots and press F5 to review changes.
+History keeps earlier versions and drafts, including data, on this PC.
+Disable or clear it in History. Use Diagnostics to check the installation.
+Para traduzir os comandos principais, selecione Português em Defaults,
+salve e reinicie o Office.
 
 PARAMETERS, TABLES AND LIBRARY
 Choose Parameters to adjust numeric assignments. Use From Data to

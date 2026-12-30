@@ -20,6 +20,13 @@ public interface IRibbonExtensibility {
 }
 [Guid("CC60EAB3-03D0-4A4C-9D01-CE0FB1BA1C07"),InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
 public interface IFigureCommands {
+    [DispId(216)] void PFDiagnostics(object control);
+    [DispId(210)] void PFNumber(object control);
+    [DispId(211)] void PFCite(object control);
+    [DispId(212)] void PFCaption(object control);
+    [DispId(213)] void PFUpdate(object control);
+    [DispId(214)] void PFList(object control);
+    [DispId(215)] void PFManage(object control);
     [DispId(201)] void Plot(object control);
     [DispId(202)] void Circuit(object control);
     [DispId(208)] void FromData(object control);
@@ -41,7 +48,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
     public void OnStartupComplete(ref Array custom){}
     public void OnBeginShutdown(ref Array custom){}
     public string GetCustomUI(string id){
-        return @"<customUI xmlns='http://schemas.microsoft.com/office/2006/01/customui'>
+        string ribbon=@"<customUI xmlns='http://schemas.microsoft.com/office/2006/01/customui'>
           <ribbon><tabs><tab id='pfMain' label='Python Figures'>
           <group id='pfCreate' label='New figure'>
           <button id='pfGallery' label='Gallery' imageMso='PictureInsertFromFile' size='large' onAction='BrowseGallery' supertip='Choose from 30 examples. Scripts run only after you request a preview.'/>
@@ -52,16 +59,48 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
           </group><group id='pfUpdate' label='Selected picture'>
           <button id='pfReplace' label='Edit Figure' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Edit embedded Python or supply a script for an older picture. The original width is preserved.'/>
           <button id='pfCopyCode' label='Copy Python Code' imageMso='Copy' size='large' onAction='CopyCode' supertip='Copy the selected figure script without running Python.'/>
+          </group><group id='pfReferences' label='References'>
+          <button id='pfNumber' label='Number Figure' imageMso='Numbering' onAction='PFNumber'/>
+          <button id='pfCite' label='Cross-reference' imageMso='HyperlinkInsert' onAction='PFCite'/>
+          <button id='pfCaption' label='Edit Caption' imageMso='FileProperties' onAction='PFCaption'/>
+          <button id='pfUpdate' label='Update References' imageMso='RefreshAll' onAction='PFUpdate'/>
+          <button id='pfList' label='List of Figures' imageMso='TableInsertGallery' onAction='PFList'/>
+          <button id='pfManage' label='Manage Figures' imageMso='FileOpen' onAction='PFManage'/>
           </group><group id='pfLearn' label='Guide'>
           <button id='pfDefaults' label='Defaults' imageMso='FileProperties' size='large' onAction='Defaults' supertip='Set the style, DPI, transparency, format and editor zoom for new figures.'/>
+          <button id='pfDiagnostics' label='Diagnostics' imageMso='FileProperties' onAction='PFDiagnostics'/>
           <button id='pfHelp' label='Help' imageMso='Help' size='large' onAction='FigureHelp' supertip='Open the offline guide in English or Portuguese. Press F1 in the editor.'/>
           </group></tab></tabs></ribbon></customUI>";
+        if(PFText.Pt)foreach(var row in PFText.Words)ribbon=ribbon.Replace("label='"+row.Key+"'","label='"+row.Value+"'");
+        return ribbon;
     }
     public void FigureHelp(object c){
         try{
             string path=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"Help.html");
             if(!File.Exists(path))throw new FileNotFoundException("Help.html is missing. Reinstall Python Figures.");
             Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
+        }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
+    }
+    public void PFDiagnostics(object c){
+        try{
+            string exe=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"FigureStudio.exe");
+            using(Process.Start(new ProcessStartInfo(exe,"--diagnostics"){UseShellExecute=false})){}
+        }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
+    }
+    public void PFNumber(object control){RefCommand("Number");}
+    public void PFCite(object control){RefCommand("Cite");}
+    public void PFCaption(object control){RefCommand("Caption");}
+    public void PFUpdate(object control){RefCommand("Update");}
+    public void PFList(object control){RefCommand("List");}
+    public void PFManage(object control){RefCommand("Manage");}
+    internal void RefCommand(string action){
+        try{
+            string name=app.Name;
+            string host=name.Contains("Word")?"Word":name.Contains("PowerPoint")?"PowerPoint":"Excel";
+            int handle=host=="Word"?(int)app.ActiveWindow.Hwnd:host=="PowerPoint"?0:(int)app.Hwnd;
+            if(host=="PowerPoint")action+=" \""+app.ActivePresentation.Name+"\"";
+            string exe=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"FigureStudio.exe");
+            using(Process.Start(new ProcessStartInfo(exe,"--office "+host+" "+handle+" "+action){UseShellExecute=false})){}
         }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
     }
     public void FromData(object c){Run("Data");}
@@ -205,7 +244,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                     dynamic pic=target.InlineShapes.AddPicture(file,false,true,target);
                     pic.LockAspectRatio=-1;
                     pic.Width=width;
-                    pic.AlternativeText="Python figure";
+                    pic.AlternativeText=replace?old.AlternativeText:"Python figure";
                     Embed(pic,ppt,source);
                     if(replace)old.Delete();
                     pic.Range.Select();
@@ -215,7 +254,7 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
                 else if(ppt){left=(maxW-width)/2;top=(maxH-width*aspect)/2;}
                 dynamic pic=target.Shapes.AddPicture(file,0,-1,left,top,width,width*aspect);
                 pic.LockAspectRatio=-1;
-                pic.AlternativeText="Python figure";
+                pic.AlternativeText=replace?old.AlternativeText:"Python figure";
                 Embed(pic,ppt,source);
                 if(replace)old.Delete();
                 pic.Select();
@@ -227,5 +266,116 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
             busy=false;
             try{if(Directory.Exists(dir))Directory.Delete(dir,true);}catch(IOException){}catch(UnauthorizedAccessException){}
         }
+    }
+}
+
+internal static class PFText {
+    public static readonly string Flag=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PythonFigures","portuguese.txt");
+    public static bool Pt{get{return File.Exists(Flag);}}
+    public static readonly System.Collections.Generic.Dictionary<string,string> Words=new System.Collections.Generic.Dictionary<string,string>{
+        {"Gallery","Galeria"},
+        {"From Data","Criar com dados"},
+        {"My Figures","Minhas figuras"},
+        {"Edit Figure","Editar figura"},
+        {"Copy Python Code","Copiar código Python"},
+        {"Number Figure","Numerar figura"},
+        {"Cross-reference","Referência cruzada"},
+        {"Edit Caption","Editar legenda"},
+        {"Update References","Atualizar referências"},
+        {"List of Figures","Lista de figuras"},
+        {"Manage Figures","Gerenciar figuras"},
+        {"Defaults","Preferências"},
+        {"Help","Ajuda"},
+        {"New figure","Nova figura"},
+        {"Selected picture","Imagem selecionada"},
+        {"Guide","Guia"},
+        {"References","Referências"},
+        {"Diagnostics","Diagnóstico"},
+        {"Appearance","Aparência"},
+        {"History","Histórico"},
+        {"Open .py","Abrir .py"},
+        {"Save .py","Salvar .py"},
+        {"Find","Localizar"},
+        {"Copy Code","Copiar"},
+        {"Data","Dados"},
+        {"Parameters","Parâmetros"},
+        {"Save to Library","Salvar modelo"},
+        {"Style","Estilo"},
+        {"Replace","Trocar"},
+        {"Format code","Formatar"},
+        {"Dark code","Escurecer"},
+        {"Light code","Clarear"},
+        {"Transparent","Transparente"},
+        {"Run && Preview  ·  F5","Executar  ·  F5"},
+        {"Stop","Parar"},
+        {"Insert as SVG","Inserir como SVG"},
+        {"Help · F1","Ajuda · F1"},
+        {"Save PDF","Salvar PDF"},
+        {"Save SVG","Salvar SVG"},
+        {"Save PNG","Salvar PNG"},
+        {"Cancel","Cancelar"},
+        {"Insert Figure","Inserir figura"},
+        {"Update Figure","Atualizar figura"},
+        {"Fit","Ajustar"},
+        {"Search","Buscar"},
+        {"Example gallery","Galeria de exemplos"},
+        {"Defaults for new figures","Preferências para novas figuras"},
+        {"Figure style","Estilo da figura"},
+        {"Resolution (DPI)","Resolução (DPI)"},
+        {"Editor text size (px)","Fonte do editor (px)"},
+        {"Transparent background","Fundo transparente"},
+        {"Prefer SVG when available","Preferir SVG quando disponível"},
+        {"Reset","Redefinir"},
+        {"Save defaults","Salvar"},
+        {"Label ID","Identificador"},
+        {"Caption","Legenda"},
+        {"Prefix","Prefixo"},
+        {"Separator","Separador"},
+        {"Position","Posição"},
+        {"Alignment","Alinhamento"},
+        {"Numbering","Numeração"},
+        {"Include in list of figures","Incluir na lista de figuras"},
+        {"Keep caption and picture together","Manter legenda e figura juntas"},
+        {"Save caption","Salvar legenda"},
+        {"Insert as hyperlink","Inserir como hiperlink"},
+        {"Duplicate","Duplicar"},
+        {"Export .py","Exportar .py"},
+        {"Insert reference","Inserir referência"},
+        {"Go to figure","Localizar figura"},
+        {"Import CSV / Excel","Importar CSV / Excel"},
+        {"Paste table","Colar tabela"},
+        {"Remove row","Remover linha"},
+        {"Apply DATA","Aplicar DATA"},
+        {"Plot columns","Gerar gráfico"},
+        {"Apply changes","Aplicar"},
+        {"Apply + preview","Aplicar e executar"},
+        {"Load style","Carregar estilo"},
+        {"Save as style","Salvar estilo"},
+        {"Apply","Aplicar"},
+        {"Run tests","Testar"},
+        {"Copy report","Copiar relatório"},
+        {"Open folder","Abrir pasta"},
+        {"Restore to editor","Restaurar"},
+        {"Save copy .py","Salvar cópia .py"},
+        {"Clear local history","Limpar histórico"},
+        {"History & recovery","Histórico e recuperação"},
+        {"Open","Abrir"},
+        {"Delete","Excluir"},
+        {"Favorite ★","Favorito ★"},
+        {"Import ZIP","Importar ZIP"},
+        {"Export ZIP","Exportar ZIP"},
+        {"Find next","Próximo"},
+        {"Replace all","Trocar tudo"},
+        {"Find and replace","Localizar e substituir"}
+    };
+    public static string Get(string s){string label;return Pt && Words.TryGetValue(s,out label)?label:s;}
+    public static void Translate(Control c){
+        if(!Pt)return;
+        if(c is Button || c is Label || c is CheckBox)c.Text=Get(c.Text);
+        if(c is Form){
+            int i=c.Text.LastIndexOf("/ ",StringComparison.Ordinal);
+            if(i>=0)c.Text=c.Text.Substring(0,i+2)+Get(c.Text.Substring(i+2));
+        }
+        foreach(Control item in c.Controls)Translate(item);
     }
 }

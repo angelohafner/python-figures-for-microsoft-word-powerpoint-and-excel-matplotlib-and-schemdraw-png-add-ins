@@ -15,12 +15,12 @@ try{
  if($LASTEXITCODE){throw 'Word test'}
  New-Item -ItemType Directory app|Out-Null
  Copy-Item "$root\Figures\examples" app -Recurse
- Copy-Item "$root\Figures\render.py" app
+ Copy-Item "$root\Figures\render.py","$root\Figures\figure_tools.py" app
  (Get-Content "$PSScriptRoot\Studio.local.cs" -Raw -Encoding UTF8).Replace('Path.GetFullPath(Path.Combine(AppDir,"..","Python","python.exe"))','@"'+$root+'\Python\python.exe"')|Set-Content TestStudio.cs -Encoding UTF8
  Copy-Item "$root\Figures\ICSharpCode.AvalonEdit.dll" app
 $wpf="$env:windir\Microsoft.NET\Framework64\v4.0.30319\WPF"
 $editorRefs=@("/r:System.Web.Extensions.dll","/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:app\ICSharpCode.AvalonEdit.dll")
- & $compiler @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe TestStudio.cs "$Figures\Gallery.cs" "$Figures\Workspace.cs" "$Figures\Library.cs" "$Figures\CheckStudio.cs"
+ & $compiler @editorRefs /nologo /codepage:65001 /main:EditorTest /out:app\CheckStudio.exe TestStudio.cs "$Figures\Gallery.cs" "$Figures\Workspace.cs" "$Figures\Library.cs" "$Figures\Office.cs" "$Figures\References.cs" "$Figures\ReferenceUI.cs" "$Figures\Features.cs" "$Figures\CheckStudio.cs"
  if($LASTEXITCODE){throw 'Compile editor test'}
  & $compiler /nologo /codepage:65001 /out:TestFigures.exe "$Figures\Office.cs" "$Figures\CheckOffice.cs"
  if($LASTEXITCODE){throw 'Compile Python test'}

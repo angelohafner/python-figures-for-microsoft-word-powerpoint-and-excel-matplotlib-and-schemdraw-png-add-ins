@@ -92,7 +92,7 @@ internal sealed class ExampleGallery : Form {
         }
     }
     public ExampleGallery(string folder){
-        Text="Python Figures 1.4  /  Gallery";
+        Text="Python Figures 1.5  /  Gallery";Load+=delegate{PFText.Translate(this);};
         Font=new Font("Segoe UI",10);ForeColor=Ink;BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
@@ -151,10 +151,10 @@ internal sealed class ExampleGallery : Form {
 }
 
 internal sealed class FigureDefaults {
-    public static readonly string[] Styles={"Original","Journal","Report","Slides","Grayscale"};
+    public static readonly string[] Styles={"Original","Journal","Report","Slides","Grayscale","IEEE","Thesis","LaTeX","Accessible"};
     public int Dpi=300,EditorSize=15;
     public bool Transparent,Vector=true;
-    public string Style="Original";
+    public string Style="Original",AppearanceJson;
     public static string SettingsPath {
         get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                                 "PythonFigures","defaults-v1.txt");}
@@ -202,8 +202,10 @@ internal sealed class DefaultsDialog : Form {
     void Place(Control c,int x,int y,int w,int h=28){
         c.SetBounds(x,y,w,h);Controls.Add(c);
     }
+    public readonly CheckBox Portuguese=new CheckBox{Text="Português · menus e comandos (reinicie o Office)",Checked=PFText.Pt};
     public DefaultsDialog(FigureDefaults current){
-        Text="Python Figures 1.4  /  Defaults";
+        Load+=delegate{PFText.Translate(this);};
+        Text="Python Figures 1.5  /  Defaults";
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=MinimizeBox=false;ClientSize=new Size(500,435);
@@ -211,7 +213,7 @@ internal sealed class DefaultsDialog : Form {
         Place(new Label{Text="Defaults for new figures",Font=new Font("Segoe UI",15,FontStyle.Bold)},22,16,456,36);
         Place(new Label{Text="Shared by Word, PowerPoint and Excel on this PC. Saved figures keep their own settings."},24,58,454,48);
         Place(new Label{Text="Figure style"},24,116,178); Place(style,220,111,254);
-        string[] tips={"Keep the script's own appearance.","Serif text, fine lines and inward ticks.","Larger labels, light grid and open axes.","Bold titles and thicker lines for projection.","Gray tones and varied line patterns for print."};
+        string[] tips={"Keep the script's own appearance.","Serif text, fine lines and inward ticks.","Larger labels, light grid and open axes.","Bold titles and thicker lines for projection.","Gray tones and varied line patterns for print.","Compact serif text for papers. Check publisher rules.","Larger serif text for long documents.","Computer Modern without external TeX.","Distinct colors and line patterns."};
         style.SelectedIndexChanged+=delegate{details.Text=tips[style.SelectedIndex];};
         Place(details,24,148,452);details.Text=tips[0];
         Place(new Label{Text="Resolution (DPI)"},24,190,180);Place(dpi,220,185,110);
@@ -223,6 +225,7 @@ internal sealed class DefaultsDialog : Form {
         var cancel=new Button{Text="Cancel",DialogResult=DialogResult.Cancel,FlatStyle=FlatStyle.Flat,BackColor=Color.White};
         Place(reset,24,373,100,36);Place(cancel,220,373,104,36);Place(save,336,373,138,36);
         AcceptButton=save;CancelButton=cancel;
+        Place(Portuguese,24,339,450,29);
         LoadValues(current);
     }
 }

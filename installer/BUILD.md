@@ -15,7 +15,7 @@ The output is dist\Office-Addins-Setup.exe. The build compiles a suite-specific 
 
 Run `python check_tools.py` in the Python Figures source folder to verify the CSV, Excel and parameter tools.
 
-In the Python Figures repository, run `python check_gallery.py` with the rendering dependencies installed. This checks all 30 examples with the five styles, including the PNG, SVG and PDF output for each combination.
+In the Python Figures repository, run `python check_gallery.py` with the rendering dependencies installed. This checks all 30 examples with the nine styles, including the PNG, SVG and PDF output for each combination.
 
 Add -Sandbox to the build command to generate a separate test installer with isolated Office registry entries. Run it and then use the following command from this directory.
 
@@ -29,5 +29,7 @@ Uninstall the test edition from Windows Installed apps. For end-to-end checks, i
 .\Verify.ps1 -Root "$env:LOCALAPPDATA\OfficeScienceSuite"
 .\CheckHosts.ps1 -Iguana C:\src\Iguana -Figures C:\src\Figures
 ~~~
+
+To check Python Figures 1.5 caption dialogs and fields, close Word, switch to the Python Figures source folder and run `.\Build.ps1` followed by `.\app\CheckReferences.exe`. The test closes its temporary document without saving.
 
 The installer uses Inno Setup by Jordan Russell and Martijn Laan. It retrieves dependencies directly from the providers named in Guide.txt. The release is unsigned. No Office security policy changes are needed.

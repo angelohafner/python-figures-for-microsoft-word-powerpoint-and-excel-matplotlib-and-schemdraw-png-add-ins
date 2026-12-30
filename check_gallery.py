@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image, ImageChops
 
 APP = Path(__file__).resolve().parent / "app"
-STYLES = ("original", "journal", "report", "slides", "grayscale")
+STYLES = ("original", "journal", "report", "slides", "grayscale", "ieee", "thesis", "latex", "accessible")
 
 
 def check(job):

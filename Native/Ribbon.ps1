@@ -5,19 +5,27 @@ $xml=@'
 <customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui">
   <ribbon><tabs><tab id="pfNativeTab" label="Python Figures" getVisible="PFNativeVisible">
     <group id="pfNativeNew" label="New figure">
-      <button id="pfNativeGallery" label="Gallery" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Choose from 30 examples before running Python."/>
-      <button id="pfNativeData" label="From Data" imageMso="TableInsertGallery" size="large" onAction="PFNativeClick" supertip="Plot a CSV, workbook or selected Excel range. Values are embedded in the code."/>
-      <button id="pfNativeLibrary" label="My Figures" imageMso="FileOpen" size="large" onAction="PFNativeClick" supertip="Browse your local library and favorites."/>
-      <button id="pfNativePlot" label="Matplotlib" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
-      <button id="pfNativeCircuit" label="Schemdraw" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the figure."/>
+      <button id="pfNativeGallery" tag="Gallery|Galeria" getLabel="PFCommandLabel" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Choose from 30 examples before running Python."/>
+      <button id="pfNativeData" tag="From Data|Criar com dados" getLabel="PFCommandLabel" imageMso="TableInsertGallery" size="large" onAction="PFNativeClick" supertip="Plot a CSV, workbook or selected Excel range. Values are embedded in the code."/>
+      <button id="pfNativeLibrary" tag="My Figures|Minhas figuras" getLabel="PFCommandLabel" imageMso="FileOpen" size="large" onAction="PFNativeClick" supertip="Browse your local library and favorites."/>
+      <button id="pfNativePlot" tag="Matplotlib|Matplotlib" getLabel="PFCommandLabel" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
+      <button id="pfNativeCircuit" tag="Schemdraw|Schemdraw" getLabel="PFCommandLabel" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the figure."/>
     </group>
     <group id="pfNativeUpdate" label="Selected picture">
-      <button id="pfNativeReplace" label="Edit Figure" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Edit the embedded Python code or supply a script for an older picture."/>
-      <button id="pfNativeCopy" label="Copy Python Code" imageMso="Copy" size="large" onAction="PFNativeClick" supertip="Copy the script without running Python."/>
+      <button id="pfNativeReplace" tag="Edit Figure|Editar figura" getLabel="PFCommandLabel" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Edit the embedded Python code or supply a script for an older picture."/>
+      <button id="pfNativeCopy" tag="Copy Python Code|Copiar código Python" getLabel="PFCommandLabel" imageMso="Copy" size="large" onAction="PFNativeClick" supertip="Copy the script without running Python."/>
+          </group><group id="pfNativeReferences" label="References">
+          <button id="pfNativeNumber" tag="Number Figure|Numerar figura" getLabel="PFCommandLabel" imageMso="Numbering" onAction="PFNativeClick"/>
+          <button id="pfNativeCite" tag="Cross-reference|Referência cruzada" getLabel="PFCommandLabel" imageMso="HyperlinkInsert" onAction="PFNativeClick"/>
+          <button id="pfNativeCaption" tag="Edit Caption|Editar legenda" getLabel="PFCommandLabel" imageMso="FileProperties" onAction="PFNativeClick"/>
+          <button id="pfNativeUpdate" tag="Update References|Atualizar referências" getLabel="PFCommandLabel" imageMso="RefreshAll" onAction="PFNativeClick"/>
+          <button id="pfNativeList" tag="List of Figures|Lista de figuras" getLabel="PFCommandLabel" imageMso="TableInsertGallery" onAction="PFNativeClick"/>
+          <button id="pfNativeManage" tag="Manage Figures|Gerenciar figuras" getLabel="PFCommandLabel" imageMso="FileOpen" onAction="PFNativeClick"/>
     </group>
     <group id="pfNativeLearn" label="Guide">
-      <button id="pfNativeDefaults" label="Defaults" imageMso="FileProperties" size="large" onAction="PFNativeClick" supertip="Set preferences for new figures across Office."/>
-      <button id="pfNativeHelp" label="Help" imageMso="Help" size="large" onAction="PFNativeClick" supertip="Open the offline guide in English or Portuguese. Press F1 in the editor."/>
+      <button id="pfNativeDefaults" tag="Defaults|Preferências" getLabel="PFCommandLabel" imageMso="FileProperties" size="large" onAction="PFNativeClick" supertip="Set preferences for new figures across Office."/>
+      <button id="pfNativeDiagnostics" tag="Diagnostics|Diagnóstico" getLabel="PFCommandLabel" imageMso="FileProperties" onAction="PFNativeClick"/>
+      <button id="pfNativeHelp" tag="Help|Ajuda" getLabel="PFCommandLabel" imageMso="Help" size="large" onAction="PFNativeClick" supertip="Open the offline guide in English or Portuguese. Press F1 in the editor."/>
     </group>
   </tab></tabs></ribbon>
 </customUI>

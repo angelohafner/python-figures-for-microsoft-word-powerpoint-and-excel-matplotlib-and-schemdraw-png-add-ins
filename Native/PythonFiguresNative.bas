@@ -15,8 +15,22 @@ Public Sub PFNativeVisible(ByVal control As Office.IRibbonControl, ByRef visible
     Next
 End Sub
 
+Public Sub PFCommandLabel(ByVal control As Office.IRibbonControl, ByRef result)
+    Dim labels As Variant
+    labels = Split(control.Tag, "|")
+    result = labels(0)
+    If CreateObject("Scripting.FileSystemObject").FileExists(Environ$("LOCALAPPDATA") & "\PythonFigures\portuguese.txt") Then result = labels(1)
+End Sub
+
 Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     Select Case control.Id
+        Case "pfNativeDiagnostics": CreateObject("WScript.Shell").Run """" & Environ$("LOCALAPPDATA") & "\PythonFigures\app\FigureStudio.exe"" --diagnostics", 1, False
+        Case "pfNativeNumber": PFNumber
+        Case "pfNativeCite": PFCite
+        Case "pfNativeCaption": PFCaption
+        Case "pfNativeUpdate": PFUpdate
+        Case "pfNativeList": PFList
+        Case "pfNativeManage": PFManage
         Case "pfNativeData": PFFromData
         Case "pfNativeLibrary": PFLibrary
         Case "pfNativeGallery": PFGallery
@@ -27,6 +41,54 @@ Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
         Case "pfNativeCopy": PFCopyCode
         Case "pfNativeReplace": PFReplacePNG
     End Select
+End Sub
+
+Public Sub PFNumber()
+    PFReference "Number"
+End Sub
+
+Public Sub PFCite()
+    PFReference "Cite"
+End Sub
+
+Public Sub PFCaption()
+    PFReference "Caption"
+End Sub
+
+Public Sub PFUpdate()
+    PFReference "Update"
+End Sub
+
+Public Sub PFList()
+    PFReference "List"
+End Sub
+
+Public Sub PFManage()
+    PFReference "Manage"
+End Sub
+
+Private Sub PFReference(ByVal action As String)
+    Dim root As String, host As Object, kind As String, handle As Long
+    On Error GoTo Failed
+    Set host = Application
+    If InStr(host.Name, "Word") > 0 Then
+        kind = "Word"
+        handle = host.ActiveWindow.Hwnd
+    Else
+        If InStr(host.Name, "PowerPoint") > 0 Then
+            kind = "PowerPoint"
+            action = action & " """ & host.ActivePresentation.Name & """"
+        Else
+            kind = "Excel"
+            handle = host.Hwnd
+        End If
+    End If
+    root = Environ$("LOCALAPPDATA") & "\PythonFigures\app\"
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.5.txt") Then Err.Raise 5, , "Run PrepareEditor.cmd from the 1.5 package first."
+    CreateObject("WScript.Shell").Run """" & root & "FigureStudio.exe"" --office " & kind & " " & CStr(handle) & " " & action, 1, False
+    Exit Sub
+Failed:
+    MsgBox Err.Description, vbInformation, "Python Figures"
 End Sub
 
 Public Sub PFFromData()
@@ -69,8 +131,8 @@ Public Sub PFDefaults()
     Dim root As String
     On Error GoTo Failed
     root = Environ$("LOCALAPPDATA") & "\PythonFigures\app\"
-    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.4.txt") Then
-        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.4 package first."
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.5.txt") Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.5 package first."
     End If
     CreateObject("WScript.Shell").Run """" & root & "FigureStudio.exe"" --defaults", 1, False
     Exit Sub
@@ -108,7 +170,7 @@ Public Sub PFReplacePNG()
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.4 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.5 - " & Application.Name
 End Function
 
 Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
@@ -241,7 +303,7 @@ Private Sub RenderPicture(ByVal mode As String)
     If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
     End If
-    If Not fs.FileExists(root & "\app\native-editor-1.4.txt") Then
+    If Not fs.FileExists(root & "\app\native-editor-1.5.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the updated native ZIP before editing figures."
     End If
     folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)
@@ -276,7 +338,11 @@ Private Sub RenderPicture(ByVal mode As String)
     pic.LockAspectRatio = -1
     pic.Width = widthPt
     If Not replacing And pic.Height > maxH Then pic.Height = maxH
-    pic.AlternativeText = "Python figure"
+    If replacing Then
+        pic.AlternativeText = oldPic.AlternativeText
+    Else
+        pic.AlternativeText = "Python figure"
+    End If
     If isSlides And Not replacing Then
         pic.Left = (maxW - pic.Width) / 2
         pic.Top = (maxH - pic.Height) / 2

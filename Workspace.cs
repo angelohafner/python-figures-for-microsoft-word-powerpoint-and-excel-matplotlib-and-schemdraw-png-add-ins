@@ -12,7 +12,8 @@ using System.Windows.Forms;
 class ToolWindow : Form {
     protected static Color Ink=Color.FromArgb(22,54,70),Teal=Color.FromArgb(0,102,100);
     public ToolWindow(string title,int w,int h){
-        Text="Python Figures 1.4   /   "+title;
+        Text="Python Figures 1.5   /   "+title;
+        Load+=delegate{PFText.Translate(this);};
         Font=new Font("Segoe UI",10);ForeColor=Ink;BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterParent;MinimizeBox=false;MaximizeBox=false;
         FormBorderStyle=FormBorderStyle.FixedDialog;
@@ -80,7 +81,7 @@ sealed class TableWindow : ToolWindow {
         base(paramsOnly?"Parameters":"Data",paramsOnly?570:805,492){
         parameters=paramsOnly;source=code;
         grid.RowTemplate.Height=27;
-        grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=!parameters;
+        grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToOrderColumns=!parameters;
         grid.RowPostPaint+=(s,e)=>TextRenderer.DrawText(e.Graphics,(e.RowIndex+1).ToString(),Font,
             new Rectangle(e.RowBounds.Left,e.RowBounds.Top,46,e.RowBounds.Height),Ink,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);
         if(parameters){
@@ -104,7 +105,7 @@ sealed class TableWindow : ToolWindow {
             ActionButton("+ Column",342,15,110,()=>AddColumn());
             ActionButton("− Column",459,15,115,()=>{if(grid.ColumnCount>2 && grid.CurrentCell!=null)grid.Columns.RemoveAt(grid.CurrentCell.ColumnIndex);});
             ActionButton("Remove row",581,15,145,()=>{if(grid.CurrentRow!=null&&!grid.CurrentRow.IsNewRow)grid.Rows.Remove(grid.CurrentRow);});
-            Note("Row 1 holds the headings. Plot columns uses the first column for X and replaces the script.",18,60,770);
+            Note("Use row 1 for headings. Drag the X column to the left. Plot columns replaces the script.",18,60,770);
             Place(grid,18,93,769,266);
             string[][] rows=selection!=null?Tool<string[][]>(new{op="import",path=selection,index=0}):Tool<string[][]>(new{op="table",code=source});
             Fill(rows);
@@ -152,7 +153,7 @@ sealed class TableWindow : ToolWindow {
     void Apply(bool primary){
         grid.EndEdit();
         var rows=grid.Rows.Cast<DataGridViewRow>().Where(r=>!r.IsNewRow)
-            .Select(r=>r.Cells.Cast<DataGridViewCell>().Select(c=>Convert.ToString(c.Value)).ToArray()).ToArray();
+            .Select(r=>r.Cells.Cast<DataGridViewCell>().OrderBy(c=>c.OwningColumn.DisplayIndex).Select(c=>Convert.ToString(c.Value)).ToArray()).ToArray();
         if(parameters){
             Result=Tool<string>(new{op="apply",code=source,values=rows.Select(row=>row[1]).ToArray()});
             Preview=primary;

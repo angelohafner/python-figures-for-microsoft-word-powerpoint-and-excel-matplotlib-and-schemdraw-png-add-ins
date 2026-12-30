@@ -13,19 +13,21 @@ partial class Studio : Form {
     // A comment keeps the original script readable by the earlier editors.
     string SerializeFigure(){
         string script=code.Text;
+        if(appearance!=null||script.StartsWith(Look,StringComparison.Ordinal))
+            script=Look+(appearance==null?"":Convert.ToBase64String(Encoding.UTF8.GetBytes(appearance)))+"\n"+script;
         if(style.SelectedIndex!=0 || !vector.Checked || script.StartsWith(OptionsLine,StringComparison.Ordinal))
             script=OptionsLine+style.Text+"|"+(vector.Checked?"SVG":"PNG")+"\n"+script;
         return dpi.Value+"\n"+(clear.Checked?"1":"0")+"\n"+script;
     }
     static string ReadScript(string script,FigureDefaults options){
-        if(!script.StartsWith(OptionsLine,StringComparison.Ordinal))return script;
+        if(!script.StartsWith(OptionsLine,StringComparison.Ordinal))return ReadLook(script,options);
         int end=script.IndexOf('\n');
         if(end<0)return script;
         var parts=script.Substring(OptionsLine.Length,end-OptionsLine.Length).Split('|');
         if(parts.Length!=2 || Array.IndexOf(FigureDefaults.Styles,parts[0])<0 ||
            (parts[1]!="PNG" && parts[1]!="SVG"))return script;
         options.Style=parts[0];options.Vector=parts[1]=="SVG";
-        return script.Substring(end+1);
+        return ReadLook(script.Substring(end+1),options);
     }
     void ApplyOptions(FigureDefaults d){
         dpi.Value=d.Dpi;clear.Checked=d.Transparent;vector.Checked=d.Vector;
@@ -36,6 +38,7 @@ partial class Studio : Form {
             if(dialog.ShowDialog(owner)!=DialogResult.OK)return null;
             var values=dialog.Value;
             values.Write(FigureDefaults.SettingsPath);
+            if(dialog.Portuguese.Checked)File.WriteAllText(PFText.Flag,"pt");else File.Delete(PFText.Flag);
             return values;
         }
     }
@@ -101,7 +104,7 @@ partial class Studio : Form {
         folder=path;
         preferences=preferences ?? FigureDefaults.Read(FigureDefaults.SettingsPath);
         code.FontSize=preferences.EditorSize;
-        Text="Python Figures 1.4  /  "+(mode=="Replace"?"Edit Figure":mode);
+        Text="Python Figures 1.5  /  "+(mode=="Replace"?"Edit Figure":mode);
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);
         BackColor=Color.FromArgb(241,245,247);
         ClientSize=new Size(1020,640);MinimumSize=new Size(1010,530);StartPosition=FormStartPosition.CenterScreen;
@@ -134,9 +137,10 @@ partial class Studio : Form {
         Btn("My Figures",154,90,118).Click+=delegate{TryIO(OpenModel);};
         Btn("Save to Library",280,90,147).Click+=delegate{TryIO(SaveModel);};
         Btn("Replace",435,90,83).Click+=delegate{FindText(true);};
-        LabelAt("PREVIEW",538,93,115,T|R);
-        Btn("Format code",694,90,145,T|R).Click+=delegate{TryIO(FormatCode);};
-        var theme=Btn("Dark code",848,90,154,T|R);
+        Btn("Appearance",538,90,132,T|R,true).Click+=delegate{TryIO(EditAppearance);};
+        Btn("History",677,90,90,T|R).Click+=delegate{TryIO(Revisions);};
+        Btn("Format code",774,90,116,T|R).Click+=delegate{TryIO(FormatCode);};
+        var theme=Btn("Dark code",897,90,105,T|R);
         theme.Click+=delegate{ToggleTheme(theme);};
         Btn("Copy Code",115,52,116).Click+=delegate {TryIO(()=>CopyText(code.Text));};
         Btn("A−",360,52,46).Click+=delegate {ScaleCode(-2);};
@@ -201,11 +205,13 @@ partial class Studio : Form {
         var close=Btn("Cancel",698,586,110,R|B);close.Click+=delegate {Close();};
         insert=Btn(mode=="Replace"?"Update Figure":"Insert Figure",817,586,185,R|B,true);
         insert.Click+=delegate {TryIO(()=>{
-            File.WriteAllText(Path.Combine(folder,"figure.txt"),SerializeFigure());
+            string saved=SerializeFigure();
+            File.WriteAllText(Path.Combine(folder,"figure.txt"),saved);
             File.WriteAllBytes(Path.Combine(folder,"figure.png"),image);
             // Older standalone 1.1 add-ins can share the updated native editor.
             File.WriteAllText(Path.Combine(folder,"width"),"120");
             if(svg!=null && vector.Checked)File.WriteAllBytes(Path.Combine(folder,"figure.svg"),svg);
+            try{RevisionStore.Commit(original,saved);}catch(Exception ex){MessageBox.Show("History unavailable. "+ex.Message);}
             DialogResult=DialogResult.OK;
         });};
         style.SelectedIndexChanged+=delegate {ResetImage();};
@@ -217,11 +223,13 @@ partial class Studio : Form {
             if(e.KeyCode==Keys.F1){e.SuppressKeyPress=true;TryIO(OpenHelp);}
             if(e.KeyCode==Keys.F5){e.SuppressKeyPress=true;if(active==null)run.PerformClick();}};
         FormClosing+=(s,e)=>{if(active!=null){Stop();e.Cancel=true;}else if(DialogResult!=DialogResult.OK && !Discard())e.Cancel=true;};
+        Load+=delegate{PFText.Translate(this);};
+        ConfigureTools();
         ResetImage();
         if(mode=="Replace"){
             string data=Path.Combine(folder,"figure.txt");
             if(File.Exists(data)){
-                Restore(File.ReadAllText(data));
+                original=File.ReadAllText(data);Restore(original);
             }else{
                 log.Text="No embedded Python found. Open a .py file or paste code, then press F5 and Update Figure to embed it.";
             }
@@ -252,6 +260,7 @@ partial class Studio : Form {
     void Restore(string text){
         var options=new FigureDefaults();
         string script=Decode(text,options);
+        appearance=options.AppearanceJson;
         ApplyOptions(options);
         LoadCode(script);
         log.Text="Review the embedded code before pressing F5. Only run code you trust.";
@@ -269,6 +278,7 @@ partial class Studio : Form {
         string python=PythonPath();
         try{
             Directory.CreateDirectory(job);
+            if(appearance!=null)File.WriteAllText(Path.Combine(job,"appearance.json"),appearance);
             File.WriteAllText(Path.Combine(job,"source.py"),code.Text);
             var args=" -I -X utf8 \""+Path.Combine(AppDir,"render.py")+"\" "+dpi.Value+(clear.Checked?" yes":" no")+" "+style.Text.ToLowerInvariant();
             var info=new ProcessStartInfo(python,args){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=job,
@@ -298,7 +308,7 @@ partial class Studio : Form {
             log.Text=ex.Message.Replace("\r\n","\n").Replace("\n","\r\n");
             log.SelectionStart=log.TextLength;log.ScrollToCaret();ShowErrorLine(ex.Message);
         }finally{
-            active=null;run.Text="Run && Preview  ·  F5";code.IsReadOnly=false;style.Enabled=dpi.Enabled=clear.Enabled=true;
+            active=null;run.Text=PFText.Get("Run && Preview  ·  F5");code.IsReadOnly=false;style.Enabled=dpi.Enabled=clear.Enabled=true;
             foreach(Control item in Controls)if(item is Button)item.Enabled=true;
             vector.Visible=image==null || svg!=null;
             exportPdf.Enabled=pdf!=null;
@@ -321,6 +331,11 @@ partial class Studio : Form {
     [STAThread] static int Main(string[] args){
         Application.EnableVisualStyles();
         try{
+            if((args.Length==4 || args.Length==5) && args[0]=="--office"){
+                OfficeCommand.PresentationName=args.Length==5?args[4]:null;
+                OfficeCommand.Run(args[1],int.Parse(args[2]),args[3]);return 0;
+            }
+            if(args.Length==1 && args[0]=="--diagnostics"){using(var d=new DiagnosticsDialog())d.ShowDialog();return 0;}
             if(args.Length==1 && args[0]=="--defaults"){EditDefaults(null);return 0;}
             if(args.Length!=2)return 2;
             string mode=args[1];

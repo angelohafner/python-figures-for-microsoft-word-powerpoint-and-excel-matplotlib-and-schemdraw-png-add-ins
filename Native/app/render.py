@@ -1,5 +1,6 @@
 """Render an explicitly requested local script, and export a PNG plus a matching SVG when available."""
 import os
+import json
 import sys
 from pathlib import Path
 import runpy
@@ -25,6 +26,10 @@ transparent = sys.argv[2] == "yes"
 style = sys.argv[3] if len(sys.argv) > 3 else "original"
 profiles = {
     "original": {},
+    "ieee": {"font.family":"serif", "font.size":9, "lines.linewidth":1, "mathtext.fontset":"stix", "legend.frameon":False},
+    "thesis": {"font.family":"serif", "font.size":12, "lines.linewidth":1.8, "axes.grid":True, "grid.alpha":0.18},
+    "latex": {"font.family":"serif", "font.serif":["DejaVu Serif"], "mathtext.fontset":"cm", "axes.formatter.use_mathtext":True},
+    "accessible": {"axes.prop_cycle":plt.cycler(color=["#0072B2","#D55E00","#009E73","#CC79A7"],linestyle=["-","--","-.",":"]), "lines.linewidth":2.3},
     "journal": {"font.family": "serif", "mathtext.fontset": "stix",
                 "font.size": 10, "lines.linewidth": 1.25, "axes.linewidth": 0.75,
                 "xtick.direction": "in", "ytick.direction": "in", "legend.frameon": False},
@@ -109,7 +114,115 @@ def pdf_bytes(fig, opts):
         RendererPdf.check_gc, RendererPdf.draw_image = check, draw
 
 
+def apply_appearance(fig, cfg):
+    """Apply only explicit user choices to 2D plots, before the three exports."""
+    from matplotlib.ticker import MultipleLocator, StrMethodFormatter
+    from matplotlib.text import Text
+    presets = {"Science": ["#00796b", "#cb552d", "#4a60a7", "#842e74"],
+               "Accessible": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00"],
+               "Mono": ["#161616", "#717171", "#aaa"]}
+    def opt(key):
+        v = cfg.get(key)
+        return None if v in (None, "", "Keep") else v
+    def size(key):
+        x = opt(key)
+        if x and not 0 < float(x) <= 200:
+            raise ValueError(key + " must be between 0 and 200.")
+        return float(x) if x else None
+    ratio = opt("Ratio")
+    if ratio:
+        w = fig.get_figwidth()
+        fig.set_figheight(w / {"Square": 1, "Standard": 4/3, "Wide": 16/9}[ratio])
+    background = opt("Background")
+    if background:
+        fig.set_facecolor(background)
+    for ax in fig.axes:
+        if ax.name != "rectilinear" or ax.get_label() == "<colorbar>":
+            continue
+        if background:
+            ax.set_facecolor(background)
+        if opt("Title"):
+            for loc in ("left", "center", "right"):
+                ax.set_title("", loc=loc)
+            ax.set_title(opt("Title"), loc=(opt("TitlePosition") or "center").lower())
+        palette = presets.get(opt("Palette"), [])
+        for i, line in enumerate(ax.get_lines()):
+            if palette:
+                line.set_color(palette[i % len(palette)])
+            if opt("LineColor"):
+                line.set_color(opt("LineColor"))
+            if size("LineWidth"):
+                line.set_linewidth(size("LineWidth"))
+            if opt("Line"):
+                line.set_linestyle({"Solid": "-", "Dash": "--", "Dot": ":", "DashDot": "-."}[opt("Line")])
+            if opt("Marker"):
+                line.set_marker({"Circle":"o","Square":"s","Triangle":"^","Cross":"x","None":"None"}[opt("Marker")])
+            if size("MarkerSize"):
+                line.set_markersize(size("MarkerSize"))
+            if opt("MarkerFill"):
+                line.set_markerfacecolor(opt("MarkerFill"))
+        for key, axis in [("X", ax.xaxis), ("Y", ax.yaxis)]:
+            if opt(key+"Label"):
+                axis.set_label_text(opt(key+"Label"))
+            if opt(key+"Scale"):
+                getattr(ax, "set_"+key.lower()+"scale")(opt(key+"Scale").lower())
+            lim = getattr(ax, "get_"+key.lower()+"lim")()
+            lo, hi = [float(opt(key+k)) if opt(key+k) else lim[j] for j,k in enumerate(("Min","Max"))]
+            if opt(key+"Min") or opt(key+"Max"):
+                if lo >= hi or (axis.get_scale()=="log" and lo<=0):
+                    raise ValueError(key+" limits are not valid for this scale.")
+                getattr(ax, "set_"+key.lower()+"lim")(lo,hi)
+            if opt(key+"Step"):
+                step = float(opt(key+"Step"))
+                if axis.get_scale()!="linear" or step<=0 or abs(hi-lo)/step>300:
+                    raise ValueError("Use linear axes and at most 300 ticks.")
+                axis.set_major_locator(MultipleLocator(step))
+            if opt("Decimals") or opt("Notation"):
+                n = int(opt("Decimals") or 2)
+                if not 0 <= n <= 10:
+                    raise ValueError("Use 0 to 10 decimal places.")
+                axis.set_major_formatter(StrMethodFormatter("{x:."+str(n)+("e" if opt("Notation")=="Scientific" else "f")+"}"))
+        if opt("Grid"):
+            ax.grid(False, which="both")
+            if opt("Grid") != "Off":
+                if opt("Grid") in ("Both","Minor"):
+                    ax.minorticks_on()
+                ax.grid(True, which=opt("Grid").lower(), color=opt("GridColor") or "0.7",
+                        alpha=float(opt("GridAlpha") or "0.4"))
+        legend = ax.get_legend()
+        if opt("Legend")=="Hide":
+            if legend:
+                legend.remove()
+        elif opt("Legend") or opt("LegendBorder") or opt("LegendSize") or opt("Columns"):
+            handles, names = ax.get_legend_handles_labels()
+            if handles:
+                location = {"UpperRight":"upper right","UpperLeft":"upper left","LowerRight":"lower right",
+                            "LowerLeft":"lower left","Best":"best"}.get(opt("Legend"),"best")
+                cols = int(opt("Columns") or 1)
+                if not 1 <= cols <= 20:
+                    raise ValueError("Use between 1 and 20 legend columns.")
+                ax.legend(handles, names, loc=location, ncols=cols, frameon=opt("LegendBorder")!="Hide")
+    for text in fig.findobj(Text):
+        if opt("Font"):
+            text.set_fontfamily(opt("Font"))
+        if size("FontSize"):
+            text.set_fontsize(size("FontSize"))
+        if opt("Weight"):
+            text.set_fontweight(opt("Weight").lower())
+    if size("LegendSize"):
+        for ax in fig.axes:
+            if ax.legend_:
+                for text in ax.legend_.get_texts():
+                    text.set_fontsize(size("LegendSize"))
+
+
+config_path = job / "appearance.json"
+appearance = json.loads(config_path.read_text(encoding="utf-8-sig")) if config_path.exists() else {}
+
+
 def save_pair(fig, fname, *args, **kwargs):
+    if appearance:
+        apply_appearance(fig, appearance)
     result = save_figure(fig, fname, *args, **kwargs)
     if isinstance(fname, (str, os.PathLike)):
         path = Path(fname).resolve()

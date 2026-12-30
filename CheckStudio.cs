@@ -3,6 +3,7 @@ using System.Windows.Forms;
 partial class Studio {
     public static int Check(string[] args){
         Application.EnableVisualStyles();
+        RevisionStore.Folder=System.IO.Path.Combine(args[0],"test-history");
         using(var window=new Studio(args[0],args[1],new FigureDefaults())){
             if(window.code.SyntaxHighlighting==null || !window.code.ShowLineNumbers)return 3;
             window.Shown+=async delegate {
