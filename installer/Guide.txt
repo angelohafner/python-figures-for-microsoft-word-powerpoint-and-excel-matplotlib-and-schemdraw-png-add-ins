@@ -1,10 +1,32 @@
-Iguana LaTeX and Python Figures for Windows
+Iguana LaTeX and Python Figures 1.2.1
+Windows desktop Office
 
-Word
-Open Iguana LaTeX > New Formula. For a first test, select Quick mode and enter x^2. For TikZ and CircuitikZ, clear Quick mode and allow time for the first package download. Select the picture to edit it, number it or copy its LaTeX source.
+OPEN THE OFFLINE GUIDE
+In Word, PowerPoint or Excel, choose Python Figures > Help.
+In the Python editor, press F1. Use Ctrl+F in the browser to search.
+You can also open Figures\Help.html from the installation folder.
+Para ler em português, abra Help e escolha Português no topo da página.
 
-Word, PowerPoint and Excel
-Choose Python Figures > Matplotlib or Schemdraw. Press F5 to preview, then Insert Figure. Use Save SVG for a vector file or Save PNG for pixels. Clear Insert as SVG to insert a PNG. Resize the picture in Office. Use A- and A+ for the script and the preview zoom controls to inspect details. Copy Python Code on the ribbon copies a selected script without running it. The document includes your code. Select the picture and choose Edit Figure, review the code, press F5, then click Update Figure. Select the picture itself and use Ctrl+C and Ctrl+V between Word, PowerPoint and Excel. In Word use In Line with Text. In Excel select the picture rather than a cell range. Save the destination file. Each copy is independent. Avoid Paste Special as Bitmap. Update older PowerPoint figures once before copying. Pictures without embedded code require the original script. Only run trusted code.
+FIRST PYTHON FIGURE
+1. Click in a Word document, on a PowerPoint slide or in an Excel cell.
+2. Choose Python Figures > Matplotlib or Schemdraw.
+3. Review the code. Press F5 to preview and click Insert Figure.
+4. Resize the picture in Office, then save your file.
+
+EDIT OR COPY
+Select the picture and choose Edit Figure. Change the code, press F5,
+then choose Update Figure. Use Copy Python Code for the script alone.
+To move a figure between apps, copy the picture with Ctrl+C and use
+normal Ctrl+V. Keep pictures in line with text in Word. In Excel select
+the picture border. The script travels with the picture.
+
+Only run scripts you trust. Remove secrets before sharing a file.
+External data and additional Python packages must be available separately.
+
+IGUANA LATEX IN WORD
+Choose Iguana LaTeX > New Formula. In Quick mode, try x^2.
+For TikZ or CircuitikZ, clear Quick mode and allow time for the first
+package download. Select the inserted picture to edit or number it.
 
 Examples
 Use the Tutorial examples shortcut in the Start menu. Copy examples to your Documents folder before editing them.

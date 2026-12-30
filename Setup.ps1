@@ -15,7 +15,7 @@ if($Remove){
 }
 & "$PSScriptRoot\Runtime.ps1"
 New-Item -ItemType Directory -Force -Path "$dest\examples" | Out-Null
-foreach($file in 'PythonFigures.dll','ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','FigureStudio.exe','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){
+foreach($file in 'PythonFigures.dll','ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','Help.html','FigureStudio.exe','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){
     Copy-Item -LiteralPath "$PSScriptRoot\app\$file" -Destination "$dest\$file" -Force
 }
 $dll=Join-Path $dest 'PythonFigures.dll'

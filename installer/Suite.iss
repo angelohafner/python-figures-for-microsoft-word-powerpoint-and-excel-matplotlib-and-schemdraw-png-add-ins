@@ -8,7 +8,7 @@
 [Setup]
 AppId=OfficeScienceSuite{#Suffix}
 AppName=Iguana LaTeX and Python Figures{#Suffix}
-AppVersion=1.2
+AppVersion=1.2.1
 AppPublisher=Angelo Hafner
 DefaultDirName={localappdata}\OfficeScienceSuite{#Suffix}
 PrivilegesRequired=lowest
@@ -44,6 +44,7 @@ Source: "Guide.txt"; DestDir: "{app}"; Flags: ignoreversion; AfterInstall: Check
 [Icons]
 #ifndef Sandbox
 Name: "{userprograms}\Iguana LaTeX and Python Figures\Tutorial examples"; Filename: "{app}\Examples"
+Name: "{userprograms}\Iguana LaTeX and Python Figures\Python Figures Help"; Filename: "{app}\Figures\Help.html"
 Name: "{userprograms}\Iguana LaTeX and Python Figures\Getting started"; Filename: "{app}\Guide.txt"
 #endif
 [Run]

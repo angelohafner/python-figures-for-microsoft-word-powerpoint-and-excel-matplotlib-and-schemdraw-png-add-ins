@@ -12,6 +12,9 @@ $xml=@'
       <button id="pfNativeReplace" label="Edit Figure" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Edit the embedded Python code or supply a script for an older picture."/>
       <button id="pfNativeCopy" label="Copy Python Code" imageMso="Copy" size="large" onAction="PFNativeClick" supertip="Copy the script without running Python."/>
     </group>
+    <group id="pfNativeLearn" label="Guide">
+      <button id="pfNativeHelp" label="Help" imageMso="Help" size="large" onAction="PFNativeClick" supertip="Open the offline guide in English or Portuguese. Press F1 in the editor."/>
+    </group>
   </tab></tabs></ribbon>
 </customUI>
 '@

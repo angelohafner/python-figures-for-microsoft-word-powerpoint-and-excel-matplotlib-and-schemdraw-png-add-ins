@@ -1,10 +1,16 @@
-# Python Figures 1.2 for Windows Office (VBA)
+# Python Figures 1.2.1 for Windows Office (VBA)
 
 Use the native add-in for each Office application. The three add-ins use one shared local editor and Python installation. They do not require COM registration.
 
+[Install](#before-you-start) · [Create and edit](#create-and-edit) · [Copy between applications](#copy-between-word-powerpoint-and-excel) · [Troubleshooting](#troubleshooting) · [Test results](#com-and-vba-compatibility)
+
+**Offline guide** · Choose **Python Figures → Help** or press **F1** in the editor. The guide includes two Python examples, a worked RC circuit exercise, shortcuts and fixes for common problems. You can also open `app/Help.html` directly from the extracted ZIP.
+
+**Ajuda em português** · Pressione **F1** no editor e escolha **Português**. Use **Ctrl+F** para buscar um assunto ou **Imprimir / PDF** para salvar o guia.
+
 ## Before you start
 
-**Upgrading from 1.0 or 1.1?** Close Office and the editor. Extract the complete new ZIP and run **PrepareEditor.cmd** again. It reuses the existing native Python runtime and updates the shared editor. Replace all three add-ins or load them from the new folder. To switch to the native ribbon, uncheck Python Figures under File > Options > Add-ins > Manage > COM Add-ins > Go in each host, then restart it. While the COM edition is connected, the native tab stays hidden to avoid duplicates.
+**Updating an existing installation?** Close Office and the editor. Extract the complete new ZIP and run **PrepareEditor.cmd** again. It reuses the existing native Python runtime and updates the shared editor. Replace all three add-ins or load them from the new folder. To switch to the native ribbon, uncheck Python Figures under File > Options > Add-ins > Manage > COM Add-ins > Go in each host, then restart it. While the COM edition is connected, the native tab stays hidden to avoid duplicates.
 
 For a first installation, extract the full ZIP to a permanent folder. Run PrepareEditor.cmd once to download the private Python environment and copy the editor into %LOCALAPPDATA%\PythonFigures. This step requires internet access, curl.exe, and Windows x64 with .NET Framework 4.8. No Office add-in registration is performed by the helper.
 
@@ -19,15 +25,6 @@ Open File > Options > Add-ins. At the bottom choose the appropriate Manage optio
 Confirm the selection and make sure the add-in is checked. Keep the files in place. If Word unloads the template after exiting, select it again under Global templates and add-ins.
 
 These add-ins contain unsigned VBA macros. Follow your organization's macro policy. Only use files and Python code you trust. Python runs with your Windows account permissions.
-
-## What changed in Python Figures 1.2
-
-- **Vector graphics.** Press **F5** to preview a plot or circuit. **Insert as SVG** is selected when Matplotlib or Schemdraw produces a vector version. Clear it to insert a PNG. **Save SVG** and **Save PNG** export separate files. Scripts that produce only pixels use PNG automatically. Photos and raster layers remain pixels inside SVG.
-- **Sizing in Office.** Choose **Insert Figure**, then drag a corner handle in Word, PowerPoint or Excel. New pictures start at 12 cm wide when space allows. **Update Figure** keeps the width you set and adjusts the height to the new proportions.
-- **Editor.** Python syntax highlighting and line numbers are on by default. Use **A− / A+** or **Ctrl + mouse wheel** to zoom the code. Use **− / +** and **Fit** to inspect the preview. Zoom affects only the editor.
-- **Copy code.** Select one picture and choose **Python Figures → Copy Python Code** to copy the embedded script without running it. Inside the editor, **Copy Code** copies the current text, including unsaved edits.
-
-Both editions read scripts embedded by 1.1. To continue working with an older Office installation that cannot edit SVG, clear **Insert as SVG** before inserting or updating a picture. The Office file keeps the editable script. Exported SVG and PNG files are for viewing and sharing.
 
 ## Create and edit
 
@@ -47,6 +44,28 @@ Use **Python Figures → Edit Figure** on the pasted picture. The copy is indepe
 - The editor supplies `OUTPUT`, `DPI` and `TRANSPARENT`. Use absolute paths for external files. A standard Matplotlib plot needs no explicit save command.
 
 The add-ins already include the module in `PythonFiguresNative.bas`. No manual import is required.
+
+## Editor controls and formats
+
+- **Vector graphics.** Press **F5** to preview a plot or circuit. **Insert as SVG** is selected when Matplotlib or Schemdraw produces a vector version. Clear it to insert a PNG. **Save SVG** and **Save PNG** export separate files. Scripts that produce only pixels use PNG automatically. Photos and raster layers remain pixels inside SVG.
+- **Sizing in Office.** Choose **Insert Figure**, then drag a corner handle in Word, PowerPoint or Excel. New pictures start at 12 cm wide when space allows. **Update Figure** keeps the width you set and adjusts the height to the new proportions.
+- **Editor.** Python syntax highlighting and line numbers are on by default. Use **A− / A+** or **Ctrl + mouse wheel** to zoom the code. Use **− / +** and **Fit** to inspect the preview. Zoom affects only the editor.
+- **Copy code.** Select one picture and choose **Python Figures → Copy Python Code** to copy the embedded script without running it. Inside the editor, **Copy Code** copies the current text, including unsaved edits.
+
+Both editions read scripts embedded by 1.1. To continue working with an older Office installation that cannot edit SVG, clear **Insert as SVG** before inserting or updating a picture. The Office file keeps the editable script. Exported SVG and PNG files are for viewing and sharing.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The tab is missing | Restart Office. For COM, check **File → Options → Add-ins → COM Add-ins → Go**. For VBA, load the correct template and check that COM is inactive. |
+| Help or the editor is missing | Update the complete package. For VBA, run **PrepareEditor.cmd** again and reload the new add-ins. |
+| Edit Figure cannot find code | Select one picture. Update older tagged figures once in PowerPoint before copying. If no script was embedded, open or paste the original code and update once. |
+| The pasted picture lost its script | Copy the original picture with **Ctrl+C** and use normal **Ctrl+V**. Avoid screenshots, bitmap paste and clearing the picture title. |
+| Save SVG is unavailable | A script that outputs only pixels can still produce a PNG. Test the built-in Matplotlib example to check vector export. |
+| Insert or Update is disabled | Press **F5** after changing the code, DPI or transparency. Check the last error line under the preview. |
+| A file or module is missing | Use an absolute path for data. Check dependencies in the add-in’s private Python environment. |
+| The render times out | Reduce the figure dimensions or DPI. Previews are limited to 40 megapixels and 120 seconds. |
 
 ## COM and VBA compatibility
 

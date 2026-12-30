@@ -22,6 +22,7 @@ public interface IRibbonExtensibility {
 public interface IFigureCommands {
     [DispId(201)] void Plot(object control);
     [DispId(202)] void Circuit(object control);
+    [DispId(205)] void FigureHelp(object control);
     [DispId(204)] void CopyCode(object control);
     [DispId(203)] void ReplaceFigure(object control);
 }
@@ -44,7 +45,16 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
           </group><group id='pfUpdate' label='Selected picture'>
           <button id='pfReplace' label='Edit Figure' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Edit embedded Python or supply a script for an older picture. The original width is preserved.'/>
           <button id='pfCopyCode' label='Copy Python Code' imageMso='Copy' size='large' onAction='CopyCode' supertip='Copy the selected figure script without running Python.'/>
+          </group><group id='pfLearn' label='Guide'>
+          <button id='pfHelp' label='Help' imageMso='Help' size='large' onAction='FigureHelp' supertip='Open the offline guide in English or Portuguese. Press F1 in the editor.'/>
           </group></tab></tabs></ribbon></customUI>";
+    }
+    public void FigureHelp(object c){
+        try{
+            string path=Path.Combine(Path.GetDirectoryName(typeof(FigureConnect).Assembly.Location),"Help.html");
+            if(!File.Exists(path))throw new FileNotFoundException("Help.html is missing. Reinstall Python Figures.");
+            Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
+        }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
     }
     public void Plot(object c){Run("Matplotlib");}
     public void Circuit(object c){Run("Schemdraw");}

@@ -9,7 +9,7 @@ Set-Location $PSScriptRoot
 $src=Join-Path $PSScriptRoot 'payload'
 New-Item -ItemType Directory -Force "$src\Iguana","$src\Figures\examples","$src\Examples" | Out-Null
 foreach($n in 'Editor.exe','Iguana.dll','LICENSE.txt','WpfMath.dll','WpfMath.Shared.dll'){Copy-Item "$Iguana\bin\$n" "$src\Iguana" -Force}
-foreach($n in 'ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','PythonFigures.dll','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){Copy-Item "$Figures\app\$n" "$src\Figures\$n" -Force}
+foreach($n in 'ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','Help.html','PythonFigures.dll','render.py','examples\Matplotlib.py','examples\Schemdraw.py'){Copy-Item "$Figures\app\$n" "$src\Figures\$n" -Force}
 foreach($n in 'RC-example.docx','RC-equation.tex','RC-baseline.py','RC-circuit.py','compare_rc.py'){Copy-Item "$Iguana\examples\rc-circuit\$n" "$src\Examples" -Force}
 $code=Get-Content "$Figures\Studio.cs" -Encoding UTF8 -Raw
 $code=$code -replace 'Path.Combine\(Environment.GetFolderPath\(Environment.SpecialFolder.LocalApplicationData\),\s*"PythonFigures","python313","python.exe"\)','Path.GetFullPath(Path.Combine(AppDir,"..","Python","python.exe"))'

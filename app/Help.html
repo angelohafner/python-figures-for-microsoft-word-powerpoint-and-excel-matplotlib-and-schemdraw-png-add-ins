@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Figures · Help / Ajuda</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:90px}body{margin:0;color:#183648;background:#fff;font:16px/1.58 "Segoe UI",sans-serif}
+header{position:sticky;top:0;background:#123648;color:white;z-index:2}
+.bar,main{width:min(1100px,93%);margin:auto;display:flex;gap:5%}
+.bar{align-items:center;height:68px;font-size:20px;font-weight:650;gap:13px}
+.bar small{font-size:13px;font-weight:500;color:#acddd8}
+button{cursor:pointer;background:#fff;color:#006863;font:600 14px "Segoe UI",sans-serif;border:1px solid #bad9d6;border-radius:6px;padding:7px 12px}
+.bar button{margin-left:auto;background:transparent;color:white;border-color:#73949f}
+button:hover{background:#dcf4f1;color:#124f52}
+aside{width:22%;position:sticky;top:104px;align-self:flex-start}
+nav{display:grid;gap:4px;margin:12px 0 25px}
+nav a{color:#35576a;padding:8px 12px;text-decoration:none;border-left:3px solid transparent}
+nav a:hover,nav a.current{color:#006761;background:#e7f6f3;border-color:#008b83}
+article{flex:1;min-width:0;padding:32px 0 85px}
+h1,h2,h3{line-height:1.23;letter-spacing:-.02em;color:#123648}
+h1{font-size:clamp(31px,4vw,44px);margin:8px 0 18px}h2{font-size:27px;margin:0 0 18px}h3{font-size:19px}
+section+section{border-top:1px solid #d9e4e7;margin-top:36px;padding-top:30px}
+em,aside strong{font:700 12px "Segoe UI",sans-serif;letter-spacing:.11em;color:#02756f;text-transform:uppercase}
+a{color:#00736d}kbd,code{font:14px/1.6 Consolas,monospace;background:#edf3f6;border-radius:4px;padding:2px 5px}
+kbd{border:1px solid #cbd9df;white-space:nowrap}
+li{margin-bottom:10px;padding-left:6px}ol{padding-left:23px}li::marker{font-weight:bold;color:#00736d}
+.note{background:#fff6e6;border-left:4px solid #c77823;padding:12px 17px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:10px 12px;border-bottom:1px solid #d9e4e7;vertical-align:top}
+th{background:#e7f6f3}td:first-child{width:29%;font-weight:600}
+pre{padding:18px;background:#123648;color:#e9fafa;overflow:auto;border-radius:8px;font:15px/1.58 Consolas,monospace}
+h3 button{float:right;margin-top:-4px}
+footer{margin-top:34px;font-size:14px;color:#57727f}
+@media(max-width:760px){main{display:block}aside{position:static;width:100%;padding-top:20px}nav{display:flex;overflow:auto;margin-bottom:8px}nav a{white-space:nowrap}aside strong,.bar small,aside button{display:none}article{padding-top:10px}td,th{padding:7px}header .bar{font-size:17px}}
+@media print{header,aside,button{display:none}main{display:block}article{padding:0}table,pre,li{break-inside:avoid}pre{color:#123648;white-space:pre-wrap}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true"><path d="M3 3V30H34" fill="none" stroke="#a5cccc" stroke-width="2"/><path d="M4 29Q9 5 32 5" fill="none" stroke="#54d6bf" stroke-width="3"/><circle cx="14" cy="12" r="3.4" fill="#ffc167"/></svg>
+Python Figures <small>1.2 · COM &amp; VBA</small>
+<button id="language" type="button">Português</button></div></header>
+<main><aside><strong data-en="Offline guide" data-pt="Guia offline"></strong><nav></nav>
+<button id="print" data-en="Print / PDF" data-pt="Imprimir / PDF"></button></aside>
+<article lang="en">
+<section data-topic="start" data-label="First figure">
+<em>Word · PowerPoint · Excel</em><h1>Create an editable figure</h1>
+<p>Try the built-in capacitor plot. Its Python code stays with the picture when you save the Office file.</p>
+<ol><li>Place the cursor in Word, select a PowerPoint slide or click an Excel cell.</li>
+<li>Choose <b>Python Figures → Matplotlib</b>. Review the script, then press <kbd>F5</kbd> or click <b>Run &amp; Preview</b>.</li>
+<li>Look for a curve rising toward 5 V. Choose <b>Insert Figure</b>, drag a corner handle to resize it and save the file.</li></ol>
+<p class="note"><b>Before running code</b> · Python uses your Windows account permissions. Review scripts from others before pressing F5. Opening a document or copying code does not run Python.</p>
+</section>
+<section data-topic="edit" data-label="Edit &amp; resize">
+<h2>Edit the capacitor plot</h2><ol><li>Reopen the file, select the picture and choose <b>Python Figures → Edit Figure</b>.</li><li>Change <code>R, C = 1000, 100e-6</code> to <code>R, C = 2000, 100e-6</code>. Change the fixed label from <code>100 ms</code> to <code>200 ms</code>.</li><li>Press <kbd>F5</kbd>. The time constant doubles and the horizontal axis now ends at 1 s. Choose <b>Update Figure</b> and save.</li></ol><p>Resize in Office. An update keeps the current width and adjusts the height. Check animations and links after replacing a picture.</p>
+</section>
+<section data-topic="copy" data-label="Copy &amp; share">
+<h2>Copy the picture or just the code</h2><p>Both COM and VBA read the same embedded script. Each pasted picture is independent. Use <kbd>Ctrl+C</kbd> and standard <kbd>Ctrl+V</kbd> in either direction between all three apps.</p><table><tr><th>Application</th><th>Select and paste</th></tr><tr><td>Word</td><td>Use <b>In Line with Text</b>. Place the cursor where the copy belongs.</td></tr><tr><td>PowerPoint</td><td>Select a single picture, then paste on the destination slide.</td></tr><tr><td>Excel</td><td>Select the picture border, not the cells. Click a destination cell before pasting.</td></tr></table><p>Choose <b>Copy Python Code</b> on the ribbon to copy the saved script. <b>Copy Code</b> inside the editor includes unsaved changes. Neither command runs the script.</p><p>Remove secrets before sharing. Recipients can recover the code. Send external data separately and make sure required packages are available.</p>
+</section>
+<section data-topic="formats" data-label="SVG, PNG &amp; Python">
+<h2>Choose a format</h2><table><tr><th>Goal</th><th>What to choose</th></tr><tr><td>Scale a diagram</td><td>Keep <b>Insert as SVG</b> selected. Lines and text stay sharp. Raster layers still have a fixed resolution.</td></tr><tr><td>Use pixels</td><td>Clear <b>Insert as SVG</b> to use PNG. Start at 300 DPI. Turn on <b>Transparent</b> for a colored slide.</td></tr><tr><td>Send an image</td><td>Use <b>Save SVG</b> or <b>Save PNG</b>. Keep the Office file for future edits.</td></tr><tr><td>Reuse a script</td><td>Use <b>Save .py</b> and <b>Open .py</b>. A separate file is optional.</td></tr></table><p>After changing DPI, transparency or code, press F5 again. Preview zoom does not change the inserted size.</p>
+</section>
+<section data-topic="examples" data-label="Examples">
+<h2>Try a short script</h2><p>Copy one example, replace the code in the editor and press F5. The first produces a line plot. The second draws a resistor and capacitor.</p>
+<h3>Matplotlib</h3><pre>import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [2, 4, 3], marker="o")
+plt.ylabel("Voltage (V)")
+plt.show()</pre>
+<h3>Schemdraw</h3><pre>import schemdraw
+import schemdraw.elements as elm
+with schemdraw.Drawing(show=False) as d:
+    d += elm.Resistor().label("R")
+    d += elm.Capacitor().down().label("C")
+d.save(OUTPUT, dpi=DPI, transparent=TRANSPARENT)</pre>
+</section>
+<section data-topic="keys" data-label="Shortcuts">
+<h2>Editor shortcuts</h2><table><tr><td>F1</td><td>Open this guide. Use Ctrl+F in the browser to find a topic.</td></tr><tr><td>F5</td><td>Run and preview. Click Stop to interrupt a render.</td></tr><tr><td>A− / A+ </td><td>Zoom code. Ctrl + mouse wheel also works. Choose 100% to reset.</td></tr><tr><td>− / + / Fit</td><td>Zoom the preview or fit it to its pane.</td></tr></table>
+</section>
+<section data-topic="fix" data-label="Troubleshooting">
+<h2>Troubleshooting</h2><h3>The tab is missing</h3><p>Restart Office. For COM, check <b>File → Options → Add-ins → COM Add-ins → Go</b>. For VBA, rerun <b>PrepareEditor.cmd</b> from the extracted package and load the correct add-in (.dotm, .ppam or .xlam). The VBA tab hides when COM is active.</p><h3>Edit Figure cannot find the script</h3><p>Try the original picture. An older PowerPoint figure may need one update before copying. Avoid screenshots, bitmap paste and clearing the picture title. If no script was embedded, open the original .py file or paste the source once, preview and update.</p><h3>SVG is unavailable</h3><p>Check whether the script outputs only a bitmap. Try the built-in Matplotlib example. Exporting a raster image does not create vector paths.</p><h3>The preview fails</h3><p>Read the last line of the error and check the reported line number. Use absolute paths for data. The private Python runtime can differ from your system Python. For large figures reduce DPI or canvas size. The preview limit is 40 megapixels and the time limit is 120 seconds.</p>
+</section><footer>Python Figures 1.2 · Offline help · <a href="#start">Back to top</a></footer></article>
+<article lang="pt-BR">
+<section data-topic="start" data-label="Primeira figura">
+<em>Word · PowerPoint · Excel</em><h1>Crie uma figura editável</h1>
+<p>Experimente o gráfico de carga de um capacitor. Ao salvar o arquivo do Office, você guarda o código Python junto com a figura.</p>
+<ol><li>Posicione o cursor no Word, selecione um slide no PowerPoint ou clique em uma célula no Excel.</li>
+<li>Escolha <b>Python Figures → Matplotlib</b>. Leia o script e pressione <kbd>F5</kbd> ou clique em <b>Run &amp; Preview</b>.</li>
+<li>Confira se a curva se aproxima de 5 V. Clique em <b>Insert Figure</b>, arraste uma alça de canto para redimensionar a figura e salve o arquivo.</li></ol>
+<p class="note"><b>Antes de executar</b> · O Python usa as permissões da sua conta do Windows. Revise scripts recebidos de terceiros antes de pressionar F5. Abrir um documento ou copiar o código não executa o script.</p>
+</section>
+<section data-topic="edit" data-label="Editar e redimensionar">
+<h2>Edite o gráfico do capacitor</h2><ol><li>Reabra o arquivo, selecione a figura e escolha <b>Python Figures → Edit Figure</b>.</li><li>Troque <code>R, C = 1000, 100e-6</code> por <code>R, C = 2000, 100e-6</code>. No rótulo fixo, altere <code>100 ms</code> para <code>200 ms</code>.</li><li>Pressione <kbd>F5</kbd>. A constante de tempo dobra e o eixo horizontal passa a terminar em 1 s. Clique em <b>Update Figure</b> e salve.</li></ol><p>Ajuste o tamanho no Office. A atualização conserva a largura atual e recalcula a altura. Confira animações e links após substituir a figura.</p>
+</section>
+<section data-topic="copy" data-label="Copiar e compartilhar">
+<h2>Copie a figura ou apenas o código</h2><p>COM e VBA leem o mesmo script incorporado. Cada cópia é independente. Use <kbd>Ctrl+C</kbd> e a colagem normal com <kbd>Ctrl+V</kbd> em qualquer direção entre os três aplicativos.</p><table><tr><th>Aplicativo</th><th>Seleção e colagem</th></tr><tr><td>Word</td><td>Use <b>Em linha com o texto</b>. Posicione o cursor onde deseja colar.</td></tr><tr><td>PowerPoint</td><td>Selecione uma única imagem e cole no slide de destino.</td></tr><tr><td>Excel</td><td>Clique na borda da imagem para selecionar a figura. Ao colar, escolha a célula de destino.</td></tr></table><p>Na faixa de opções, <b>Copy Python Code</b> copia o script salvo. No editor, <b>Copy Code</b> inclui alterações ainda não salvas. Os dois comandos apenas copiam o texto.</p><p>Remova informações confidenciais antes de compartilhar. Quem recebe o arquivo pode recuperar o código. Envie os dados externos separadamente e confira se os pacotes necessários estão disponíveis.</p>
+</section>
+<section data-topic="formats" data-label="SVG, PNG e Python">
+<h2>Escolha o formato</h2><table><tr><th>Objetivo</th><th>Como fazer</th></tr><tr><td>Ampliar um diagrama</td><td>Mantenha <b>Insert as SVG</b> marcado. Linhas e textos vetoriais continuam nítidos. Camadas de pixels mantêm a resolução original.</td></tr><tr><td>Usar pixels</td><td>Desmarque <b>Insert as SVG</b> para usar PNG. Comece com 300 DPI. Marque <b>Transparent</b> para um slide colorido.</td></tr><tr><td>Enviar uma imagem</td><td>Escolha <b>Save SVG</b> ou <b>Save PNG</b>. Guarde o arquivo do Office para futuras edições.</td></tr><tr><td>Reutilizar o script</td><td>Use <b>Save .py</b> e <b>Open .py</b>. O arquivo separado é opcional.</td></tr></table><p>Se alterar a resolução, a transparência ou o código, pressione F5 novamente. O zoom da prévia não altera o tamanho da figura inserida.</p>
+</section>
+<section data-topic="examples" data-label="Exemplos">
+<h2>Experimente um script curto</h2><p>Copie um exemplo, substitua o conteúdo do editor e pressione F5. O primeiro gera um gráfico de linha. O segundo desenha um resistor e um capacitor.</p>
+<h3>Matplotlib</h3><pre>import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [2, 4, 3], marker="o")
+plt.ylabel("Voltage (V)")
+plt.show()</pre>
+<h3>Schemdraw</h3><pre>import schemdraw
+import schemdraw.elements as elm
+with schemdraw.Drawing(show=False) as d:
+    d += elm.Resistor().label("R")
+    d += elm.Capacitor().down().label("C")
+d.save(OUTPUT, dpi=DPI, transparent=TRANSPARENT)</pre>
+</section>
+<section data-topic="keys" data-label="Atalhos">
+<h2>Atalhos do editor</h2><table><tr><td>F1</td><td>Abre este guia. Use Ctrl+F no navegador para localizar um assunto.</td></tr><tr><td>F5</td><td>Executa o código e gera a prévia. Clique em Stop para interromper.</td></tr><tr><td>A− / A+</td><td>Ajusta o zoom do código. Também funciona com Ctrl e a roda do mouse. Use 100% para restaurar.</td></tr><tr><td>− / + / Fit</td><td>Ajusta o zoom da prévia. Fit enquadra a figura no painel.</td></tr></table>
+</section>
+<section data-topic="fix" data-label="Solução de problemas">
+<h2>Solução de problemas</h2><h3>A aba não aparece</h3><p>Reinicie o Office. Para COM, confira <b>Arquivo → Opções → Suplementos → Suplementos COM → Ir</b>. Para VBA, execute <b>PrepareEditor.cmd</b> na pasta extraída e carregue o suplemento correspondente (.dotm, .ppam ou .xlam). A aba VBA fica oculta enquanto a edição COM está ativa.</p><h3>O editor não encontra o script</h3><p>Volte à figura original. No PowerPoint, atualize uma vez as figuras antigas antes de copiá-las. Evite capturas de tela, colagem como bitmap e apagar o título da imagem. Se nunca houve código incorporado, abra o .py original ou cole o script uma vez, gere a prévia e atualize a figura.</p><h3>SVG indisponível</h3><p>Confira se o script gera somente uma imagem de pixels. Experimente o exemplo do Matplotlib. Exportar uma imagem de pixels não cria traçados vetoriais.</p><h3>A prévia falhou</h3><p>Leia a última linha do erro e confira a linha indicada no código. Use caminhos absolutos para os dados. O Python do complemento pode ter pacotes diferentes dos do sistema. Para figuras grandes, reduza os DPI ou as dimensões do gráfico. Os limites são 40 megapixels e 120 segundos.</p>
+</section><footer>Python Figures 1.2 · Ajuda offline · <a href="#start">Voltar ao início</a></footer></article>
+</main>
+<script>
+const articles = [...document.querySelectorAll("article")];
+let pt = navigator.language.toLowerCase().startsWith("pt");
+function showLanguage(){
+  document.documentElement.lang=pt?"pt-BR":"en";
+  document.querySelector("#language").textContent=pt?"English":"Português";
+  document.querySelectorAll("[data-en]").forEach(el=>el.textContent=pt?el.dataset.pt:el.dataset.en);
+  const nav=document.querySelector("nav");
+  nav.textContent="";
+  articles.forEach((el,i)=>{
+    el.hidden=i!==Number(pt);
+    el.querySelectorAll("section").forEach(section=>{
+      section.removeAttribute("id");
+      if(el.hidden)return;
+      section.id=section.dataset.topic;
+      const link=document.createElement("a");
+      link.href="#"+section.id;
+      link.textContent=section.dataset.label;
+      nav.append(link);
+    });
+  });
+  highlight();
+}
+function highlight(){
+  const current=[...document.querySelectorAll("section[id]")].filter(s=>s.getBoundingClientRect().top<135).pop();
+  document.querySelectorAll("nav a").forEach((link,i)=>link.classList.toggle("current",current?link.hash==="#"+current.id:i===0));
+}
+document.querySelector("#language").onclick=()=>{
+ const topic=document.querySelector("nav a.current").hash.slice(1);
+ pt=!pt;showLanguage();document.getElementById(topic).scrollIntoView();
+};
+document.querySelector("#print").onclick=()=>window.print();
+document.querySelectorAll("pre").forEach(pre=>{
+ const b=document.createElement("button");
+ b.textContent=pre.closest("article").lang==="en"?"Copy":"Copiar";
+ b.onclick=async()=>{
+   const range=document.createRange();range.selectNodeContents(pre);
+   const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+   const ok=pt?"Copiado":"Copied";
+   try{await navigator.clipboard.writeText(pre.textContent);b.textContent=ok;sel.removeAllRanges()}
+   catch{b.textContent="Ctrl+C"}
+   setTimeout(()=>b.textContent=pt?"Copiar":"Copy",1800);
+ };
+ pre.previousElementSibling.prepend(b);
+});
+showLanguage();window.addEventListener("scroll",highlight,{passive:true});
+</script>
+</body></html>

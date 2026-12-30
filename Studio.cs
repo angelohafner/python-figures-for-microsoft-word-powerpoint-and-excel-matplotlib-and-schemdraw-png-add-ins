@@ -59,7 +59,7 @@ partial class Studio : Form {
     }
     Studio(string path,string mode){
         folder=path;
-        Text="Python Figures 1.2  /  "+(mode=="Replace"?"Edit Figure":mode);
+        Text="Python Figures 1.2.1  /  "+(mode=="Replace"?"Edit Figure":mode);
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);
         BackColor=Color.FromArgb(241,245,247);
         ClientSize=new Size(1020,640);MinimumSize=new Size(1010,530);StartPosition=FormStartPosition.CenterScreen;
@@ -92,6 +92,7 @@ partial class Studio : Form {
         code.Options.EnableHyperlinks=false;
         code.Options.EnableEmailHyperlinks=false;
         code.PreviewKeyDown+=(s,e)=>{
+            if(e.Key==System.Windows.Input.Key.F1){e.Handled=true;TryIO(OpenHelp);}
             if(e.Key==System.Windows.Input.Key.F5){e.Handled=true;if(active==null)run.PerformClick();}
         };
         code.PreviewMouseWheel+=(s,e)=>{
@@ -107,6 +108,7 @@ partial class Studio : Form {
         ScalePreview(1);
         Add(log,18,488,984,80,LR|B);
         Add(vector,18,588,180,30,L|B);
+        Btn("Help  ·  F1",300,586,120,R|B).Click+=delegate {TryIO(OpenHelp);};
         exportSvg=Btn("Save SVG",436,586,120,R|B);
         exportSvg.Click+=delegate {
             using(var d=new SaveFileDialog{Filter="SVG image|*.svg",FileName="figure.svg"}){
@@ -133,7 +135,9 @@ partial class Studio : Form {
         clear.CheckedChanged+=delegate {ResetImage();};dpi.ValueChanged+=delegate {ResetImage();};
         run.Click+=async delegate {if(active!=null){Stop();return;}await Generate();};
         KeyPreview=true;
-        KeyDown+=(s,e)=>{if(e.KeyCode==Keys.F5){e.SuppressKeyPress=true;if(active==null)run.PerformClick();}};
+        KeyDown+=(s,e)=>{
+            if(e.KeyCode==Keys.F1){e.SuppressKeyPress=true;TryIO(OpenHelp);}
+            if(e.KeyCode==Keys.F5){e.SuppressKeyPress=true;if(active==null)run.PerformClick();}};
         FormClosing+=(s,e)=>{if(active!=null){Stop();e.Cancel=true;}else if(DialogResult!=DialogResult.OK && !Discard())e.Cancel=true;};
         if(mode=="Replace"){
             string data=Path.Combine(folder,"figure.txt");
@@ -152,6 +156,11 @@ partial class Studio : Form {
             }
         }else LoadCode(Example(mode=="Schemdraw"?"Schemdraw":"Matplotlib"));
         Shown+=delegate {code.Focus();if(mode!="Replace")code.SelectAll();};
+    }
+    static void OpenHelp(){
+        string path=Path.Combine(AppDir,"Help.html");
+        if(!File.Exists(path))throw new FileNotFoundException("Help.html is missing. Install the current package or run PrepareEditor.cmd again.");
+        Process.Start(new ProcessStartInfo(path){UseShellExecute=true});
     }
     void TryIO(Action action){try{action();}catch(Exception ex){log.Text=ex.Message;}}
     void Stop(){try{if(!active.HasExited)active.Kill();}catch(InvalidOperationException){}}

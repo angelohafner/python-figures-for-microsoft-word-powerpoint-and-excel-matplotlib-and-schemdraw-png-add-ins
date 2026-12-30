@@ -19,9 +19,23 @@ Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     Select Case control.Id
         Case "pfNativePlot": PFMatplotlib
         Case "pfNativeCircuit": PFSchemdraw
+        Case "pfNativeHelp": PFHelp
         Case "pfNativeCopy": PFCopyCode
         Case "pfNativeReplace": PFReplacePNG
     End Select
+End Sub
+
+Public Sub PFHelp()
+    Dim guide As String
+    On Error GoTo Failed
+    guide = Environ$("LOCALAPPDATA") & "\PythonFigures\app\Help.html"
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(guide) Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the latest Python Figures ZIP to install the offline guide."
+    End If
+    CreateObject("Shell.Application").ShellExecute guide, "", "", "open", 1
+    Exit Sub
+Failed:
+    MsgBox Err.Description, vbInformation, "Python Figures"
 End Sub
 
 Public Sub PFMatplotlib()
@@ -41,7 +55,7 @@ Public Sub PFReplacePNG()
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.2 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.2.1 - " & Application.Name
 End Function
 
 Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
