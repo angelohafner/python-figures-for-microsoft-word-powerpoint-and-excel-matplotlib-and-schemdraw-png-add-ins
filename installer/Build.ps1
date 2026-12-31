@@ -19,7 +19,7 @@ $code=$code.Replace('-I -X utf8', '-I -B -X utf8')
 Set-Content Studio.local.cs $code -Encoding UTF8
 $wpf="$env:windir\Microsoft.NET\Framework64\v4.0.30319\WPF"
 $editorRefs=@("/r:System.Web.Extensions.dll","/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/r:System.Xaml.dll","/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll","/r:$wpf\WindowsFormsIntegration.dll","/r:payload\Figures\ICSharpCode.AvalonEdit.dll")
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @editorRefs /nologo /codepage:65001 /target:winexe /out:payload\Figures\FigureStudio.exe Studio.local.cs "$Figures\Gallery.cs" "$Figures\Workspace.cs" "$Figures\Library.cs" "$Figures\Office.cs" "$Figures\References.cs" "$Figures\ReferenceUI.cs" "$Figures\Features.cs"
+& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @editorRefs /nologo /codepage:65001 /target:winexe /out:payload\Figures\FigureStudio.exe Studio.local.cs "$Figures\Gallery.cs" "$Figures\Workspace.cs" "$Figures\Library.cs" "$Figures\Office.cs" "$Figures\References.cs" "$Figures\ReferenceUI.cs" "$Figures\Sequences.cs" "$Figures\Features.cs"
 if($LASTEXITCODE){throw "Compilation failed"}
 @('python313.zip','.','packages','import site')|Set-Content python313._pth -Encoding ascii
 $files=foreach($row in Get-Content packages.lock){

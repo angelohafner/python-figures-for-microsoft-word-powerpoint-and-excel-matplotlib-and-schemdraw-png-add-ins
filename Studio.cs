@@ -104,7 +104,7 @@ partial class Studio : Form {
         folder=path;
         preferences=preferences ?? FigureDefaults.Read(FigureDefaults.SettingsPath);
         code.FontSize=preferences.EditorSize;
-        Text="Python Figures 1.5  /  "+(mode=="Replace"?"Edit Figure":mode);
+        Text="Python Figures 1.5.1  /  "+(mode=="Replace"?"Edit Figure":mode);
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);
         BackColor=Color.FromArgb(241,245,247);
         ClientSize=new Size(1020,640);MinimumSize=new Size(1010,530);StartPosition=FormStartPosition.CenterScreen;

@@ -92,7 +92,7 @@ internal sealed class ExampleGallery : Form {
         }
     }
     public ExampleGallery(string folder){
-        Text="Python Figures 1.5  /  Gallery";Load+=delegate{PFText.Translate(this);};
+        Text="Python Figures 1.5.1  /  Gallery";Load+=delegate{PFText.Translate(this);};
         Font=new Font("Segoe UI",10);ForeColor=Ink;BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
@@ -205,7 +205,7 @@ internal sealed class DefaultsDialog : Form {
     public readonly CheckBox Portuguese=new CheckBox{Text="Português · menus e comandos (reinicie o Office)",Checked=PFText.Pt};
     public DefaultsDialog(FigureDefaults current){
         Load+=delegate{PFText.Translate(this);};
-        Text="Python Figures 1.5  /  Defaults";
+        Text="Python Figures 1.5.1  /  Defaults";
         Font=new Font("Segoe UI",10);ForeColor=Color.FromArgb(22,54,70);BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterParent;FormBorderStyle=FormBorderStyle.FixedDialog;
         MaximizeBox=MinimizeBox=false;ClientSize=new Size(500,435);

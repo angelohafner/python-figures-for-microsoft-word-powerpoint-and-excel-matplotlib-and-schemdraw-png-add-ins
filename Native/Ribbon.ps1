@@ -11,16 +11,17 @@ $xml=@'
       <button id="pfNativePlot" tag="Matplotlib|Matplotlib" getLabel="PFCommandLabel" imageMso="ChartInsert" size="large" onAction="PFNativeClick" supertip="Open the Python editor with a plot example."/>
       <button id="pfNativeCircuit" tag="Schemdraw|Schemdraw" getLabel="PFCommandLabel" imageMso="ShapesInsertGallery" size="large" onAction="PFNativeClick" supertip="Draw a circuit with Python and insert the figure."/>
     </group>
-    <group id="pfNativeUpdate" label="Selected picture">
+    <group id="pfNativeSelected" label="Selected picture">
       <button id="pfNativeReplace" tag="Edit Figure|Editar figura" getLabel="PFCommandLabel" imageMso="PictureInsertFromFile" size="large" onAction="PFNativeClick" supertip="Edit the embedded Python code or supply a script for an older picture."/>
       <button id="pfNativeCopy" tag="Copy Python Code|Copiar código Python" getLabel="PFCommandLabel" imageMso="Copy" size="large" onAction="PFNativeClick" supertip="Copy the script without running Python."/>
-          </group><group id="pfNativeReferences" label="References">
-          <button id="pfNativeNumber" tag="Number Figure|Numerar figura" getLabel="PFCommandLabel" imageMso="Numbering" onAction="PFNativeClick"/>
-          <button id="pfNativeCite" tag="Cross-reference|Referência cruzada" getLabel="PFCommandLabel" imageMso="HyperlinkInsert" onAction="PFNativeClick"/>
-          <button id="pfNativeCaption" tag="Edit Caption|Editar legenda" getLabel="PFCommandLabel" imageMso="FileProperties" onAction="PFNativeClick"/>
-          <button id="pfNativeUpdate" tag="Update References|Atualizar referências" getLabel="PFCommandLabel" imageMso="RefreshAll" onAction="PFNativeClick"/>
-          <button id="pfNativeList" tag="List of Figures|Lista de figuras" getLabel="PFCommandLabel" imageMso="TableInsertGallery" onAction="PFNativeClick"/>
           <button id="pfNativeManage" tag="Manage Figures|Gerenciar figuras" getLabel="PFCommandLabel" imageMso="FileOpen" onAction="PFNativeClick"/>
+          </group><group id="pfNativeSequences" tag="Sequences|Sequências" getLabel="PFCommandLabel">
+          <button id="pfNativeSeqTable" tag="Table|Tabela" getLabel="PFCommandLabel" imageMso="TableInsertGallery" onAction="PFNativeClick"/>
+          <button id="pfNativeSeqFigure" tag="Figure|Figura" getLabel="PFCommandLabel" imageMso="PictureInsertFromFile" onAction="PFNativeClick"/>
+          <button id="pfNativeSeqChart" tag="Chart|Gráfico" getLabel="PFCommandLabel" imageMso="ChartInsert" onAction="PFNativeClick"/>
+          <button id="pfNativeSeqExhibit" tag="Exhibit|Quadro" getLabel="PFCommandLabel" imageMso="Numbering" onAction="PFNativeClick"/>
+          <button id="pfNativeCite" tag="Cross-reference|Referência cruzada" getLabel="PFCommandLabel" imageMso="HyperlinkInsert" onAction="PFNativeClick"/>
+          <button id="pfNativeUpdate" tag="Update References|Atualizar referências" getLabel="PFCommandLabel" imageMso="RefreshAll" onAction="PFNativeClick"/>
     </group>
     <group id="pfNativeLearn" label="Guide">
       <button id="pfNativeDefaults" tag="Defaults|Preferências" getLabel="PFCommandLabel" imageMso="FileProperties" size="large" onAction="PFNativeClick" supertip="Set preferences for new figures across Office."/>

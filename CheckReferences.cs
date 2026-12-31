@@ -11,16 +11,8 @@ class ReferenceSmoke {
     static void Step(object sender,EventArgs args){
         if(Application.OpenForms.Count==0)return;
         var window=Application.OpenForms[Application.OpenForms.Count-1];
-        if(!(window is CaptionEditor || window is BrowseFigures))return;
+        if(!(window is PickSequence || window is BrowseFigures))return;
         try{
-            if(window is CaptionEditor){
-                var boxes=window.Controls.OfType<TextBox>().ToArray();
-                boxes[0].Text="fig:capacitor";
-                boxes[1].Text="Curva de carga de um capacitor";
-                foreach(var c in window.Controls.OfType<ComboBox>())
-                    if(c.DropDownStyle==ComboBoxStyle.DropDownList && c.SelectedIndex<0)throw new Exception("No default for "+c.Items[0]);
-                if(action=="Caption")boxes[1].Text="Tensão";
-            }
             if(dest!=null){
                 using(var bmp=new Bitmap(window.Width,window.Height)){
                     window.DrawToBitmap(bmp,new Rectangle(0,0,bmp.Width,bmp.Height));
@@ -41,25 +33,32 @@ class ReferenceSmoke {
         try{
             if(app.Documents.Count!=0)throw new Exception("Close Word first.");
             d=app.Documents.Add();app.Visible=true;
-            d.Content.Text="See  \r\rEnd\r";
+            d.Content.Text="See  \r\rTable  – Component values\rFigure  – RC circuit\rChart  – Voltage over time\rExhibit  – Test conditions\r";
             string img=Path.GetFullPath("app/examples/Matplotlib.png");
             d.InlineShapes.AddPicture(img,false,true,d.Range(6,6)).Range.Select();
             int handle=app.ActiveWindow.Hwnd;
             using(var timer=new Timer{Interval=350}){
                 timer.Tick+=Step;timer.Start();
-                foreach(string command in new[]{"Number","Cite","List","Manage","Caption","Update"}){
+                foreach(string command in new[]{"SeqTable","SeqFigure","SeqChart","SeqExhibit","Cite","Manage","Update"}){
                     action=command;
                     if(action=="Cite")app.Selection.SetRange(4,4);
-                    if(action=="List"){int end=d.Content.End-1;app.Selection.SetRange(end,end);}
+                    if(action.StartsWith("Seq")){
+                        string name=action.Substring(3);
+                        dynamic paragraph=d.Paragraphs[3+Array.IndexOf(new[]{"Table","Figure","Chart","Exhibit"},name)].Range;
+                        int point=paragraph.Start+name.Length+1;
+                        app.Selection.SetRange(point,point);
+                    }
                     OfficeCommand.Run("Word",handle,action);
                     if(error!=null)throw new Exception(error);
                     Console.WriteLine(command+" OK");
                 }
             }
             string text=d.Content.Text;
-            if(!text.Contains("See Figura 1") || text.Split(new[]{"Figura 1 – Tensão"},StringSplitOptions.None).Length!=3)
-                throw new Exception(text);
-            Console.WriteLine("PASS native fields, list, manager and reference dialogs");
+            if(!text.Contains("See 1") || !text.Contains("Table 1"))throw new Exception(text);
+            d.Fields.Add(d.Range(0,0),-1,@"SEQ Tabela \* ARABIC",false);
+            OfficeCommand.Run("Word",handle,"Update");
+            if(!d.Content.Text.Contains("See 2")||!d.Content.Text.Contains("Table 2"))throw new Exception(d.Content.Text);
+            Console.WriteLine("PASS native fields, manager, cross-reference and renumbering");
             return 0;
         }catch(Exception e){Console.WriteLine(e);return 1;}
         finally{if(d!=null)d.Close(false);if(app.Documents.Count==0)app.Quit();}

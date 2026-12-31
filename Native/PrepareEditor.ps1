@@ -6,5 +6,5 @@ Get-ChildItem "$PSScriptRoot\app\examples" -File | Where-Object Extension -in '.
 foreach($file in 'ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','Help.html','FigureStudio.exe','render.py','figure_tools.py'){
     Copy-Item -LiteralPath "$PSScriptRoot\app\$file" -Destination "$dest\$file" -Force
 }
-Set-Content -LiteralPath "$dest\native-editor-1.5.txt" -Value 'Python Figures 1.5' -Encoding ASCII
+Set-Content -LiteralPath "$dest\native-editor-1.5.1.txt" -Value 'Python Figures 1.5.1' -Encoding ASCII
 Write-Host 'Editor ready. Load the native add-in from your Office application.'

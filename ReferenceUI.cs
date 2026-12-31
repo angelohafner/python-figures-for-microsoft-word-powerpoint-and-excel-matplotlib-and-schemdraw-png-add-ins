@@ -6,85 +6,27 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Text;
 
-internal sealed class CaptionEditor : ToolWindow {
-    readonly TextBox key=new TextBox(), text=new TextBox();
-    readonly ComboBox prefix=new ComboBox(),separator=new ComboBox();
-    readonly ComboBox where=new ComboBox(),align=new ComboBox(),scheme=new ComboBox();
-    readonly CheckBox include=new CheckBox(),keep=new CheckBox();
-    readonly Label preview;
-    public CaptionSpec Value;
-    public CaptionEditor(ReferenceBook book,FigureEntry f):base(f.Spec==null?"Number Figure":"Edit Caption",610,505){
-        var s=f.Spec??new CaptionSpec();
-        Note("Label ID",24,18,125);Place(key,165,20,417);key.Text=s.Key;
-        Note("Caption",24,61,125);Place(text,165,63,417);text.Text=s.Caption;text.MaxLength=350;
-        Note("Prefix",24,104,125);Place(prefix,165,106,195);
-        prefix.Items.AddRange(new[]{"Figura","Figure","Gráfico","Chart","Diagrama","Circuito"});prefix.Text=s.Prefix;
-        Note("Separator",375,104,101);Place(separator,481,106,101);
-        separator.Items.AddRange(new[]{" – ",". ",": "," — "," - "," "});separator.Text=s.Separator;
-        Note("Position",24,148,125);Place(where,165,150,417);
-        where.Items.AddRange(new[]{"Below picture","Above picture"});where.SelectedIndex=s.Above?1:0;
-        Note("Alignment",24,192,125);Place(align,165,194,417);
-        align.Items.AddRange(new[]{"Left","Center","Right"});align.SelectedIndex=s.Align;
-        Note("Numbering",24,236,125);Place(scheme,165,238,417);
-        scheme.Items.AddRange(new[]{"1, 2, 3","I, II, III"});
-        if(book.Word)scheme.Items.AddRange(new[]{"2.1, 2.2  ·  Heading 1","2-1, 2-2  ·  Heading 1"});
-        scheme.SelectedIndex=s.Scheme;
-        foreach(var c in new[]{where,align,scheme})c.DropDownStyle=ComboBoxStyle.DropDownList;
-        Place(include,24,282,552);include.Text="Include in list of figures";include.Checked=s.Include;
-        Place(keep,24,315,552);keep.Text="Keep caption and picture together";keep.Checked=s.Keep;keep.Visible=book.Word;
-        preview=Note("",24,355,558,65);preview.ForeColor=Teal;preview.BackColor=Color.White;
-        align.SelectedIndexChanged+=delegate{Preview();};
-        foreach(Control c in new Control[]{text,prefix,separator,scheme})c.TextChanged+=delegate{Preview();};
-        Preview();
-        CancelAt(325,445);
-        AcceptButton=ActionButton("Save caption",420,445,162,()=>{
-            Value=new CaptionSpec{Key=key.Text.Trim(),Caption=text.Text.Trim(),Prefix=prefix.Text.Trim(),
-                Separator=separator.Text,Above=where.SelectedIndex==1,Align=align.SelectedIndex,
-                Scheme=scheme.SelectedIndex,Keep=keep.Checked,Include=include.Checked};
-            Value.Validate(book.Word);
-            if(book.Figures.Any(x=>x!=f && x.Spec!=null && String.Equals(x.Spec.Key,Value.Key,StringComparison.OrdinalIgnoreCase)))
-                throw new Exception("That ID is already in use.");
-            DialogResult=DialogResult.OK;
-        },true);
-    }
-    void Preview(){
-        preview.TextAlign=align.SelectedIndex==0?ContentAlignment.MiddleLeft:align.SelectedIndex==2?ContentAlignment.MiddleRight:ContentAlignment.MiddleCenter;
-        preview.Text=prefix.Text+" "+new[]{"1","I","2.1","2-1"}[Math.Max(0,scheme.SelectedIndex)]+separator.Text+text.Text;
-    }
-}
 internal sealed class BrowseFigures : ToolWindow {
     readonly PictureBox thumbnail=new PictureBox{SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White};
     readonly ListBox list=new ListBox{IntegralHeight=false,HorizontalScrollbar=true};
-    readonly ComboBox format=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
-    readonly CheckBox link=new CheckBox{Checked=true,Text="Insert as hyperlink"};
     readonly TextBox search=new TextBox();
     readonly Label details;
     readonly ReferenceBook book;
-    readonly bool cite;
     public FigureEntry Selected{get{return list.SelectedItem as FigureEntry;}}
-    public int Format{get{return format.SelectedIndex;}}
-    public bool Link{get{return link.Checked;}}
     public string Choice;
-    public BrowseFigures(ReferenceBook current,bool citing):base(citing?"Cross-reference":"Manage Figures",780,495){
-        book=current;cite=citing;
+    public BrowseFigures(ReferenceBook current):base("Manage Figures",780,495){
+        book=current;
         Note("Search",20,15,80);Place(search,105,18,650);
         Place(list,20,60,460,220);
         Place(thumbnail,490,60,265,220);
         FormClosed+=delegate{if(thumbnail.Image!=null)thumbnail.Image.Dispose();};
         details=Note("",20,290,735,65);details.BackColor=Color.White;details.ForeColor=Teal;
-        if(cite){
-            Place(format,20,371,433);Place(link,470,371,285);
-            format.Items.AddRange(new[]{"Label + number","Fig. + number","Number","Full caption","Caption text",book.Word?"Page number":book.Slides?"Slide":"Worksheet"});
-            format.SelectedIndex=0;
-        }else{
-            ActionButton("Caption",20,367,126,()=>Choose("Number"));
-            ActionButton("Duplicate",154,367,128,()=>Choose("Duplicate"));
-            ActionButton("Export .py",290,367,125,()=>Choose("Export"));
-            ActionButton("Edit Figure",422,367,127,()=>Choose("Edit"));
-            ActionButton("Save to Library",557,367,198,()=>Choose("SaveModel"));
-        }
+        ActionButton("Duplicate",20,367,160,()=>Choose("Duplicate"));
+        ActionButton("Export .py",190,367,154,()=>Choose("Export"));
+        ActionButton("Edit Figure",354,367,160,()=>Choose("Edit"));
+        ActionButton("Save to Library",524,367,231,()=>Choose("SaveModel"));
         CancelAt(485,432);
-        var ok=ActionButton(cite?"Insert reference":"Go to figure",580,432,175,()=>Choose(cite?"Cite":"Locate"),true);
+        var ok=ActionButton("Go to figure",580,432,175,()=>Choose("Locate"),true);
         AcceptButton=ok;
         list.DoubleClick+=delegate{ok.PerformClick();};
         list.SelectedIndexChanged+=delegate{Describe();};
@@ -105,7 +47,7 @@ internal sealed class BrowseFigures : ToolWindow {
     }
     void Filter(){
         list.Items.Clear();
-        foreach(var f in book.Figures)if((!cite || f.Spec!=null)&&f.ToString().IndexOf(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0)list.Items.Add(f);
+        foreach(var f in book.Figures)if(f.ToString().IndexOf(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)>=0)list.Items.Add(f);
         if(list.Items.Count>0)list.SelectedIndex=0;else Describe();
     }
     void Choose(string action){
@@ -162,25 +104,23 @@ internal static class OfficeCommand {
                 using(process)if(process.MainWindowTitle.Contains(PresentationName))owner.Handle=process.MainWindowHandle;
         }
         FigureEntry target=null;
-        int format=0;bool link=true;
         if(owner.Handle==IntPtr.Zero)owner=null;
-        if(action=="Cite" || action=="Manage"){
-            if(action=="Cite"&&!book.Figures.Any(f=>f.Spec!=null))throw new Exception("Use Number Figure first.");
-            using(var d=new BrowseFigures(book,action=="Cite")){
+        if(action=="Manage"){
+            using(var d=new BrowseFigures(book)){
                 if(d.ShowDialog(owner)!=DialogResult.OK)return;
-                target=d.Selected;format=d.Format;link=d.Link;action=d.Choice;
+                target=d.Selected;action=d.Choice;
             }
         }
         CheckWindow((dynamic)app,host,handle);
-        if(action=="Number" || action=="Caption"){
-            target=target??book.Selected();
-            if(target==null)throw new Exception("Select a picture.");
-            using(var d=new CaptionEditor(book,target)){
+        if(action.StartsWith("Seq",StringComparison.Ordinal))book.InsertNumber(action);
+        else if(action=="Cite"){
+            var choices=book.Choices();
+            if(choices.Count==0)throw new Exception(PFText.Pt?"Insira um número em Sequências primeiro.":"Insert a number from Sequences first.");
+            using(var d=new PickSequence(choices)){
                 if(d.ShowDialog(owner)!=DialogResult.OK)return;
-                CheckWindow((dynamic)app,host,handle);book.SetCaption(target,d.Value);
+                CheckWindow((dynamic)app,host,handle);book.CiteNumber(d.Choice);
             }
-        }else if(action=="Cite")book.InsertRef(target,format,link);
-        else if(action=="List")book.InsertList();
+        }
         else if(action=="Update")book.Update();
         else if(action=="Locate")book.Locate(target);
         else if(action=="Duplicate")book.Duplicate(target);

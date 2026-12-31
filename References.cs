@@ -10,7 +10,7 @@ using System.Web.Script.Serialization;
 
 internal class CaptionSpec {
     public string Key="fig:", Caption="", Prefix="Figura", Separator=" – ";
-    public bool Above, Include=true, Keep=true;
+    public bool Above=false, Include=true, Keep=true;
     public int Align=1, Scheme=0;
     public void Validate(bool word){
         if(Key==null || !Regex.IsMatch(Key,@"^[\p{L}][\p{L}\d:_-]{0,62}$"))
@@ -22,7 +22,6 @@ internal class CaptionSpec {
         if(Separator==null || Separator.Length>8 || Separator.Any(Char.IsControl) ||
            Scheme<0 || Scheme>(word?3:1) || Align<0 || Align>2)throw new ArgumentException("Invalid caption settings.");
     }
-    public string Encode(){return Convert.ToBase64String(Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(this)));}
     public static CaptionSpec Decode(string data,bool word){
         if(data.Length>8192)throw new InvalidDataException("Invalid caption.");
         var result=new JavaScriptSerializer().Deserialize<CaptionSpec>(Encoding.UTF8.GetString(Convert.FromBase64String(data)));
@@ -119,14 +118,7 @@ internal sealed partial class ReferenceBook {
             }
             foreach(var x in group)if(x!=owner)x.Id=null;
         }
-        if(!Word){
-            var counts=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
-            foreach(var f in Figures.Where(f=>f.Spec!=null)){
-                string prefix=f.Spec.Prefix;
-                int count;counts.TryGetValue(prefix,out count);counts[prefix]=++count;
-                f.Number=f.Spec.Scheme==1?Roman(count):count.ToString();
-            }
-        }
+        if(!Word)ReadNumbers();
     }
     void Add(dynamic shape,dynamic page,int pageNo,string where){
         var match=Mark.Match((string)Alt(shape));
@@ -181,24 +173,10 @@ internal sealed partial class ReferenceBook {
             copy.AlternativeText=Mark.Replace((string)Alt(copy),"").TrimEnd();copy.Select();
         }
     }
-    public void SetCaption(FigureEntry f,CaptionSpec s){
-        if(f==null)throw new Exception("Select a supported picture.");
-        s.Validate(Word);
-        if(Figures.Any(x=>x!=f && x.Spec!=null && String.Equals(x.Spec.Key,s.Key,StringComparison.OrdinalIgnoreCase)))
-            throw new Exception("That ID is already in use. Choose another name.");
-        bool fresh=f.Spec==null;
-        if(fresh)f.Id=NewId();
-        if(Word)WriteWord(f,s,fresh);
-        else{
-            if(fresh)f.Label=Box(f.Page,0,0,240);
-            f.Label.AlternativeText=Caption+f.Id+":"+s.Encode();
-        }
-        MarkPic(f.Pic,f.Id);f.Spec=s;
-        Update();
-    }
     public void Update(){
         Scan();
         if(Word){UpdateWord();Scan();return;}
+        WriteNumbers();
         foreach(var f in Figures.Where(x=>x.Spec!=null)){
             dynamic b=f.Label,p=f.Pic;
             b.Width=Math.Max(85f,(float)p.Width);
@@ -233,12 +211,6 @@ internal sealed partial class ReferenceBook {
         links.Add(b);b.Select();
     }
     string Listing(){return String.Join("\r",Figures.Where(x=>x.Spec!=null&&x.Spec.Include).Select(x=>x.Full+"    ·    "+x.Location));}
-    public void InsertList(){
-        if(!Figures.Any(f=>f.Spec!=null&&f.Spec.Include))throw new Exception("No captions marked for the list.");
-        if(Word){ListWord();return;}
-        dynamic b=Box(Page(),Slides?28f:(float)App.ActiveCell.Left,Slides?55f:(float)App.ActiveCell.Top,Slides?(float)Doc.PageSetup.SlideWidth-56f:460f);
-        b.AlternativeText=Index;SetText(b,Listing(),0);links.Add(b);b.Select();
-    }
     dynamic Box(dynamic page,float x,float y,float w){
         dynamic box=page.Shapes.AddTextbox(1,x,y,w,25f);
         box.Fill.Visible=0;box.Line.Visible=0;
@@ -272,66 +244,15 @@ internal sealed partial class ReferenceBook {
     }
 }
 internal sealed partial class ReferenceBook {
-    // The label ID can change. All bookmark names use the stable picture token.
-    void WriteWord(FigureEntry f,CaptionSpec s,bool fresh){
-        dynamic image=f.Pic.Range;
-        if((bool)image.Information[12])throw new Exception("For a numbered picture, use a separate paragraph outside a table.");
-        dynamic para=image.Paragraphs[1].Range;
-        if(para.InlineShapes.Count!=1 || para.End-para.Start!=2)
-            throw new Exception("Place the inline picture alone in a paragraph.");
-        int pos;
-        bool move=!fresh && f.Spec.Above!=s.Above;
-        if(!fresh){
-            dynamic old=Doc.Bookmarks["PFc"+f.Id].Range;
-            dynamic line=old.Paragraphs[1].Range;
-            string after=Doc.Range(old.End,line.End-1).Text??"";
-            if(old.Start!=line.Start || after.Trim().Length>0 || line.InlineShapes.Count!=0)
-                throw new Exception("The caption shares a paragraph with other text. Give it its own paragraph first.");
-            pos=old.Start;
-            foreach(string tag in new[]{"PFc","PFn","PFl","PFt"})
-                if(Doc.Bookmarks.Exists(tag+f.Id))Doc.Bookmarks[tag+f.Id].Delete();
-            if(move)line.Delete();else Doc.Range(pos,line.End-1).Delete();
-        }else pos=0;
-        if(fresh||move){
-            int start=f.Pic.Range.Start;
-            if(s.Above){pos=start;Doc.Range(pos,pos).InsertBefore("\r");}
-            else{pos=start+2;Doc.Range(start+1,start+1).InsertAfter("\r");}
-        }
-        string pattern=s.Scheme>=2?"@"+(s.Scheme==2?".":"-")+"#":"#";
-        string content=s.Prefix+" "+pattern+s.Separator+s.Caption;
-        Doc.Range(pos,pos).InsertAfter(content);
-        dynamic cap=Doc.Range(pos,pos+content.Length);
-        cap.Style=-35; // wdStyleCaption
-        cap.ParagraphFormat.Alignment=s.Align;
-        cap.ParagraphFormat.KeepWithNext=s.Keep && s.Above?-1:0;
-        f.Pic.Range.ParagraphFormat.KeepWithNext=s.Keep && !s.Above?-1:0;
-        int num=pos+s.Prefix.Length+1;
-        string seq="SEQ "+s.Prefix+" \\* "+(s.Scheme==1?"ROMAN":"ARABIC")+(s.Scheme>=2?" \\s 1":"");
-        int place=num+pattern.Length-1;
-        dynamic field=Doc.Fields.Add(Doc.Range(place,place+1),-1,seq,false);
-        field.Update();
-        if(s.Scheme>=2){
-            dynamic chapter=Doc.Fields.Add(Doc.Range(num,num+1),-1,@"STYLEREF 1 \s",false);
-            chapter.Update();
-        }
-        int end=field.Result.End+1;
-        int text=end+s.Separator.Length;
-        int last=text+s.Caption.Length;
-        if(s.Include){
-            dynamic tc=Doc.Fields.Add(Doc.Range(last,last),-1,TC((string)Doc.Range(pos,last).Text),false);
-            tc.Update();
-        }
-        Doc.Bookmarks.Add("PFn"+f.Id,Doc.Range(num,end));
-        Doc.Bookmarks.Add("PFl"+f.Id,Doc.Range(pos,end));
-        Doc.Bookmarks.Add("PFt"+f.Id,Doc.Range(text,last));
-        Doc.Bookmarks.Add("PFc"+f.Id,Doc.Range(pos,last));
-        if(fresh)Doc.Variables.Add("PFv"+f.Id,s.Encode());
-        else Doc.Variables["PFv"+f.Id].Value=s.Encode();
-    }
+    // Maintain existing 1.5 captions, references and lists without creating labels.
     static string TC(string text){
         return "TC \""+text.Replace('"','’').Replace('\\','/').Replace("\r"," ")+"\" \\f P";
     }
     void UpdateWord(){
+        // First number in document order. Only then refresh forward and backward references.
+        foreach(dynamic field in Doc.Fields){
+            if((int)field.Type==12 && SequenceCode.IsMatch(((string)field.Code.Text).Trim()))field.Update();
+        }
         foreach(var f in Figures.Where(x=>x.Spec!=null)){
             dynamic seq=Doc.Bookmarks["PFn"+f.Id].Range;
             foreach(dynamic field in seq.Fields){
@@ -349,10 +270,10 @@ internal sealed partial class ReferenceBook {
         }
         foreach(dynamic field in Doc.Fields){
             string cmd=((string)field.Code.Text).Trim();
-            if(Regex.IsMatch(cmd,@"^(PAGE)?REF PF[cnlt][0-9a-f]{16}\b")){
+            if(Regex.IsMatch(cmd,@"^(PAGE)?REF PF[cnlts][0-9a-f]{16}\b")){
                 field.Update();
                 string key=Regex.Split(cmd,@"\s+")[1];
-                if(!Doc.Bookmarks.Exists(key))notices.Add("A Word reference has no caption bookmark.");
+                if(!Doc.Bookmarks.Exists(key))notices.Add("A Word reference has no target.");
             }else if(cmd.StartsWith("TOC ")&&cmd.Contains(@"\f P"))field.Update();
         }
     }
@@ -370,9 +291,5 @@ internal sealed partial class ReferenceBook {
         field.Update();
         int end=field.Result.End+1;
         App.Selection.SetRange(end,end);
-    }
-    void ListWord(){
-        dynamic list=Doc.Fields.Add(Cursor(),-1,@"TOC \f P \h",false);
-        list.Update();
     }
 }

@@ -12,7 +12,7 @@ using System.Windows.Forms;
 class ToolWindow : Form {
     protected static Color Ink=Color.FromArgb(22,54,70),Teal=Color.FromArgb(0,102,100);
     public ToolWindow(string title,int w,int h){
-        Text="Python Figures 1.5   /   "+title;
+        Text="Python Figures 1.5.1   /   "+title;
         Load+=delegate{PFText.Translate(this);};
         Font=new Font("Segoe UI",10);ForeColor=Ink;BackColor=Color.FromArgb(241,245,247);
         StartPosition=FormStartPosition.CenterParent;MinimizeBox=false;MaximizeBox=false;

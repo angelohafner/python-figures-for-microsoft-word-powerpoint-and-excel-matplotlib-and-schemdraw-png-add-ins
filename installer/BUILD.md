@@ -30,6 +30,6 @@ Uninstall the test edition from Windows Installed apps. For end-to-end checks, i
 .\CheckHosts.ps1 -Iguana C:\src\Iguana -Figures C:\src\Figures
 ~~~
 
-To check Python Figures 1.5 caption dialogs and fields, close Word, switch to the Python Figures source folder and run `.\Build.ps1` followed by `.\app\CheckReferences.exe`. The test closes its temporary document without saving.
+To check Python Figures 1.5.1 sequence dialogs and fields, close Word, switch to the Python Figures source folder and run `.\Build.ps1` followed by `.\app\CheckReferences.exe`. The test closes its temporary document without saving.
 
 The installer uses Inno Setup by Jordan Russell and Martijn Laan. It retrieves dependencies directly from the providers named in Guide.txt. The release is unsigned. No Office security policy changes are needed.

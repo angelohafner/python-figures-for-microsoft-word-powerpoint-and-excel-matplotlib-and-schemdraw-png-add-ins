@@ -1,8 +1,8 @@
-# Python Figures 1.5 for Windows Office (VBA)
+# Python Figures 1.5.1 for Windows Office (VBA)
 
 Use the native add-in for each Office application. The three add-ins use one shared local editor and Python installation. They do not require COM registration.
 
-[Install](#before-you-start) · [New in 1.5](#captions-and-cross-references) · [Create and edit](#create-and-edit) · [Copy between applications](#copy-between-word-powerpoint-and-excel) · [Troubleshooting](#troubleshooting) · [Test results](#com-and-vba-compatibility)
+[Install](#before-you-start) · [New in 1.5.1](#number-sequences-and-cross-references) · [Create and edit](#create-and-edit) · [Copy between applications](#copy-between-word-powerpoint-and-excel) · [Troubleshooting](#troubleshooting) · [Test results](#com-and-vba-compatibility)
 
 **Offline guide** · Choose **Python Figures → Help** or press **F1** in the editor. The guide includes instructions for the gallery and styles, two Python snippets, a worked RC circuit exercise, shortcuts and fixes for common problems. You can also open `app/Help.html` directly from the extracted ZIP.
 
@@ -34,26 +34,30 @@ These add-ins contain unsigned VBA macros. Follow your organization's macro poli
 2. Review the script, press **F5** and choose **Insert Figure**. Save the Office file. The picture carries the script, style, output preference, DPI and transparency. Saving a separate Python file is optional.
 3. Select one picture and choose **Edit Figure**. Review and edit the restored code, press **F5**, then choose **Update Figure**. Save again. The editor runs Python only when you request a preview.
 
-## Captions and cross-references
+## Number sequences and cross-references
 
-1. Select one picture. A chart, photo, screenshot or drawing inserted as a picture also works. In Word, use **In Line with Text** in a paragraph of its own in the main document, outside tables.
-2. Choose **Number Figure**, enter a unique ID such as `fig:capacitor` and a caption such as *Capacitor charging*. Choose a one-word prefix, position, alignment, separator and numbering. Save the caption.
-3. Place the cursor in the text, select a slide or click a worksheet cell. Choose **Cross-reference**, find the figure by ID or description, choose the format and optionally enable the hyperlink.
-4. Use **Edit Caption** to rename the label or change its text. Run **Update References** after inserting, editing, moving or resizing figures, then save the document.
+**Python Figures → Sequences** has four independent counters. You can use them anywhere in the main document, slide deck or workbook, even without a Python picture. Each button inserts **only the next number**. Choose the words, language, spacing and punctuation yourself.
 
-For example, cite `fig:capacitor` as **Figure 1**. Insert a numbered picture before it with the same prefix. After refreshing, the reference reads **Figure 2**. Choose between label and number, abbreviated label, number only, full caption, caption text and location.
+| Button | Portuguese | Example you can write |
+| --- | --- | --- |
+| Table | Tabela | Table 1 – Component values |
+| Figure | Figura | Figura 1 – Circuito RC |
+| Chart | Gráfico | Chart 1 – Capacitor voltage |
+| Exhibit | Quadro | Quadro 1 – Condições de ensaio |
 
-| Application | Numbering and links |
+1. In Word, type `Table ` with a trailing space. Click **Table** and type the description after the number. You can just as easily type `Tabela ` or `Tableau `.
+2. To cite that item, type `see Table ` in your sentence. Click **Cross-reference**, search for the entry and confirm. The reference displays the number and does not advance the counter.
+3. Choose **Update References** after inserting, removing or moving items. If you insert a table before the first one, the original table and its reference become **2**. The figure, chart and exhibit counters stay unchanged.
+
+| Program | Where the number goes |
 | --- | --- |
-| Word | Native SEQ fields, bookmarks, REF and PAGEREF. Chapter numbering requires numbered Heading 1 paragraphs. Move the picture and its caption together. F9 updates selected fields. Use **Update References** for the complete figure list. |
-| PowerPoint | Text boxes follow slide order, then picture position from top to bottom and left to right. Move the reference boxes to suit the slide. Test links in slide show mode. |
-| Excel | Numbering follows worksheet order and picture position. Citations appear in text boxes over the selected cells. A link takes you to the picture’s top-left cell. |
+| Word | Put the cursor in the main text, including a table cell. Word uses native SEQ fields with the fixed names `Tabela`, `Figura`, `Gráfico` and `Quadro`. Linked REF fields use bookmarks. Iguana equations keep their own sequence. |
+| PowerPoint | Click inside an ordinary text box without selecting text, or select the slide to create a movable number box. Use one number or reference per box. Keep the number intact when editing the words. Order follows slides, then top to bottom and left to right. Test links in Slide Show. |
+| Excel | Select a single empty, unmerged cell with General format outside a structured Excel table. Put your label in the neighboring cell. The number is a numeric formula. References use cell formulas. Order follows sheet tabs, then rows and columns. |
 
-Choose **List of Figures** on a blank paragraph, slide or worksheet area. Only included captions appear. Word uses a native TOC field with figure entries. PowerPoint and Excel use a text box rebuilt on refresh. Allow space for the list and captions.
+The ribbon language is set in **Defaults**. Changing it leaves your typed words and sequences intact. When moving a picture to another file, recreate the numbering and references in that file. The Python code, embedded data and appearance travel with the picture.
 
-**Manage Figures** searches pictures by label, caption or location. Locate or duplicate pictures, assign captions, edit Python figures, save a model or export its code. External file hints use simple pattern matching. Review the script for other dependencies.
-
-**When copying** · The Python source, imported values and visual settings travel with the picture. Captions, numbering and links belong to each file. Number the copy at the destination and cite it there. Use **Manage Figures → Duplicate** to make an independent copy. Keep the identifier in the picture’s alternative text intact.
+**Upgrading from 1.5** · The automatic caption editor and list insertion commands have been removed. Existing captions, links and lists remain in saved files. **Update References** still refreshes them. A legacy caption using the same sequence name participates in that sequence. **Manage Figures** still lets you find, duplicate, edit and export Python pictures.
 
 ## Appearance and local history
 
@@ -105,7 +109,7 @@ Choose **Python Figures → Gallery** or click **Gallery** in the editor. Filter
 
 **Defaults** saves the style, DPI, transparency, SVG preference and editor text size for your Windows account. Choose **Save defaults** to apply them to new figures in all three applications, in both COM and VBA. To restore the original values, choose **Reset → Save defaults**.
 
-**Edit Figure** restores each picture’s own settings. Use 1.5 at both ends to preserve the style and output preference when moving a figure. **Copy Python Code** and **Save .py** include the DATA list in the script. A standalone script may need its own formatting to match the Office preview.
+**Edit Figure** restores each picture’s own settings. Use 1.5.1 at both ends to preserve the style and output preference when moving a figure. **Copy Python Code** and **Save .py** include the DATA list in the script. A standalone script may need its own formatting to match the Office preview.
 
 ## Copy between Word, PowerPoint and Excel
 
@@ -131,7 +135,7 @@ Both editions read scripts embedded by 1.1, 1.2, 1.3 and 1.4. To continue workin
 
 [RC circuit video](https://youtu.be/GgJbzO8BhnE)
 
-> **Using the RC video with version 1.5** · The circuit and equations still apply. Use **Insert Figure** in place of **Insert PNG**. To change an existing picture, select **Edit Figure**, press **F5** after editing, then choose **Update Figure**. Drag a corner in Office to resize. Saving a separate `.py` file is optional. The current editor supports both SVG and PNG.
+> **Using the RC video with version 1.5.1** · The circuit and equations still apply. Use **Insert Figure** in place of **Insert PNG**. To change an existing picture, select **Edit Figure**, press **F5** after editing, then choose **Update Figure**. Drag a corner in Office to resize. Saving a separate `.py` file is optional. The current editor supports both SVG and PNG.
 
 ## Troubleshooting
 
@@ -148,11 +152,11 @@ Both editions read scripts embedded by 1.1, 1.2, 1.3 and 1.4. To continue workin
 
 ## COM and VBA compatibility
 
-**Python Figures 1.5 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
+**Python Figures 1.5.1 uses the same picture format in both editions.** You can create a figure with COM and edit it with native VBA, or start with VBA and edit with COM. Only one edition needs to be active in each application.
 
 For example, copy a picture from PowerPoint running COM and paste it into Word running VBA. In Word, select the picture, choose **Python Figures → Edit Figure**, review the code, press **F5** and choose **Update Figure**. Save the document. A colleague using COM can reopen the updated figure without a separate `.py` file.
 
-**All 36 automated picture editing tests passed** in desktop Office for Windows. The first two result columns cover the 18 cross-edition tests. The last two cover the same workflows within a single edition. Each arrow points from the edition that created the figure to the one that edited it.
+**All 36 automated picture editing tests passed** in the 1.5 compatibility run on desktop Office for Windows. The first two result columns cover the 18 cross-edition tests. The last two cover the same workflows within a single edition. Each arrow points from the edition that created the figure to the one that edited it.
 
 | Created in | Edited in | COM → VBA | VBA → COM | COM → COM | VBA → VBA |
 | --- | --- | :---: | :---: | :---: | :---: |
@@ -172,7 +176,21 @@ Two VBA pastes from PowerPoint needed a second attempt, one into Word and one in
 
 The tests called COM commands and VBA macros directly with the shared editor. Both Excel editions started from a selected range. Test adapters selected an automated editor and reported errors to the test runner. Ribbon clicks and Paste Special were outside the test scope.
 
-### Cross-reference tests in Python Figures 1.5
+### Number sequence tests in Python Figures 1.5.1
+
+| Windows desktop application | COM insertions | VBA insertions | Number references |
+| --- | --- | --- | --- |
+| Word | 4 of 4 | 4 of 4 | 2 of 2 |
+| PowerPoint | 4 of 4 | 4 of 4 | 2 of 2 |
+| Excel | 4 of 4 | 4 of 4 | 2 of 2 |
+
+In each application, tests called the installed COM handlers and loaded VBA macros directly. COM created the first number in each of the four sequences. VBA continued each sequence at 2 in the same file. Both editions inserted a number reference and refreshed it. The 24 numbers and six references were checked in the saved Office files. Separate tests covered reordering, saving and reopening. The tests exercised the commands and reference picker without clicking the ribbon.
+
+Version 1.5.1 also refreshed six files from 1.5 using the other edition in the same application. All 36 earlier link destinations, figure lists and embedded Python sources passed a second check of the saved files.
+
+### Earlier caption compatibility tests in Python Figures 1.5
+
+These results document the previous caption workflow. Version 1.5.1 uses the number sequences described above.
 
 | Same file reopened in the other edition | COM → VBA | VBA → COM |
 | --- | --- | --- |
@@ -182,4 +200,4 @@ The tests called COM commands and VBA macros directly with the shared editor. Bo
 
 In these six additional tests the first edition created a caption, six linked references and a list of figures. The other edition edited the Python code and data, renamed the ID, changed the caption and inserted a numbered figure ahead of it. After refreshing, saving and reopening the file, the original figure was **Figura 2**. The list, six reference formats and all **36 hyperlink destinations** were checked in the saved Office files. Test adapters supplied dialog values to the shared reference engine.
 
-The tests used one file at a time. When you copy just the picture to another document, number it and create its references in the destination. In a separate Word test, chapter numbers (1.1 and 1-1), Roman numerals, duplicate ID detection and exclusion from the list also passed.
+The tests used one file at a time. Numbering and references belong to each destination file. In a separate Word test, chapter numbers (1.1 and 1-1), Roman numerals, duplicate ID detection and exclusion from the list also passed.

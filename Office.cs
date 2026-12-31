@@ -21,11 +21,12 @@ public interface IRibbonExtensibility {
 [Guid("CC60EAB3-03D0-4A4C-9D01-CE0FB1BA1C07"),InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
 public interface IFigureCommands {
     [DispId(216)] void PFDiagnostics(object control);
-    [DispId(210)] void PFNumber(object control);
+    [DispId(217)] void PFSeqTable(object control);
+    [DispId(218)] void PFSeqFigure(object control);
+    [DispId(219)] void PFSeqChart(object control);
+    [DispId(220)] void PFSeqExhibit(object control);
     [DispId(211)] void PFCite(object control);
-    [DispId(212)] void PFCaption(object control);
     [DispId(213)] void PFUpdate(object control);
-    [DispId(214)] void PFList(object control);
     [DispId(215)] void PFManage(object control);
     [DispId(201)] void Plot(object control);
     [DispId(202)] void Circuit(object control);
@@ -56,16 +57,17 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
           <button id='pfLibrary' label='My Figures' imageMso='FileOpen' size='large' onAction='Library' supertip='Browse your local library and favorites.'/>
           <button id='pfPlot' label='Matplotlib' imageMso='ChartInsert' size='large' onAction='Plot' supertip='Paste Python code or open a .py file. Preview the result, then insert an SVG or PNG.'/>
           <button id='pfCircuit' label='Schemdraw' imageMso='ShapesInsertGallery' size='large' onAction='Circuit' supertip='Start with a circuit example.'/>
-          </group><group id='pfUpdate' label='Selected picture'>
+          </group><group id='pfSelected' label='Selected picture'>
           <button id='pfReplace' label='Edit Figure' imageMso='PictureInsertFromFile' size='large' onAction='ReplaceFigure' supertip='Edit embedded Python or supply a script for an older picture. The original width is preserved.'/>
           <button id='pfCopyCode' label='Copy Python Code' imageMso='Copy' size='large' onAction='CopyCode' supertip='Copy the selected figure script without running Python.'/>
-          </group><group id='pfReferences' label='References'>
-          <button id='pfNumber' label='Number Figure' imageMso='Numbering' onAction='PFNumber'/>
-          <button id='pfCite' label='Cross-reference' imageMso='HyperlinkInsert' onAction='PFCite'/>
-          <button id='pfCaption' label='Edit Caption' imageMso='FileProperties' onAction='PFCaption'/>
-          <button id='pfUpdate' label='Update References' imageMso='RefreshAll' onAction='PFUpdate'/>
-          <button id='pfList' label='List of Figures' imageMso='TableInsertGallery' onAction='PFList'/>
           <button id='pfManage' label='Manage Figures' imageMso='FileOpen' onAction='PFManage'/>
+          </group><group id='pfSequences' label='Sequences'>
+          <button id='pfSeqTable' label='Table' imageMso='TableInsertGallery' onAction='PFSeqTable'/>
+          <button id='pfSeqFigure' label='Figure' imageMso='PictureInsertFromFile' onAction='PFSeqFigure'/>
+          <button id='pfSeqChart' label='Chart' imageMso='ChartInsert' onAction='PFSeqChart'/>
+          <button id='pfSeqExhibit' label='Exhibit' imageMso='Numbering' onAction='PFSeqExhibit'/>
+          <button id='pfCite' label='Cross-reference' imageMso='HyperlinkInsert' onAction='PFCite'/>
+          <button id='pfUpdate' label='Update References' imageMso='RefreshAll' onAction='PFUpdate'/>
           </group><group id='pfLearn' label='Guide'>
           <button id='pfDefaults' label='Defaults' imageMso='FileProperties' size='large' onAction='Defaults' supertip='Set the style, DPI, transparency, format and editor zoom for new figures.'/>
           <button id='pfDiagnostics' label='Diagnostics' imageMso='FileProperties' onAction='PFDiagnostics'/>
@@ -87,11 +89,12 @@ public class FigureConnect : IFigureCommands, IDTExtensibility2, IRibbonExtensib
             using(Process.Start(new ProcessStartInfo(exe,"--diagnostics"){UseShellExecute=false})){}
         }catch(Exception ex){MessageBox.Show(ex.Message,"Python Figures");}
     }
-    public void PFNumber(object control){RefCommand("Number");}
+    public void PFSeqTable(object control){RefCommand("SeqTable");}
+    public void PFSeqFigure(object control){RefCommand("SeqFigure");}
+    public void PFSeqChart(object control){RefCommand("SeqChart");}
+    public void PFSeqExhibit(object control){RefCommand("SeqExhibit");}
     public void PFCite(object control){RefCommand("Cite");}
-    public void PFCaption(object control){RefCommand("Caption");}
     public void PFUpdate(object control){RefCommand("Update");}
-    public void PFList(object control){RefCommand("List");}
     public void PFManage(object control){RefCommand("Manage");}
     internal void RefCommand(string action){
         try{
@@ -278,11 +281,13 @@ internal static class PFText {
         {"My Figures","Minhas figuras"},
         {"Edit Figure","Editar figura"},
         {"Copy Python Code","Copiar código Python"},
-        {"Number Figure","Numerar figura"},
+        {"Sequences","Sequências"},
+        {"Table","Tabela"},
+        {"Figure","Figura"},
+        {"Chart","Gráfico"},
+        {"Exhibit","Quadro"},
         {"Cross-reference","Referência cruzada"},
-        {"Edit Caption","Editar legenda"},
         {"Update References","Atualizar referências"},
-        {"List of Figures","Lista de figuras"},
         {"Manage Figures","Gerenciar figuras"},
         {"Defaults","Preferências"},
         {"Help","Ajuda"},
@@ -328,7 +333,6 @@ internal static class PFText {
         {"Reset","Redefinir"},
         {"Save defaults","Salvar"},
         {"Label ID","Identificador"},
-        {"Caption","Legenda"},
         {"Prefix","Prefixo"},
         {"Separator","Separador"},
         {"Position","Posição"},
@@ -336,7 +340,6 @@ internal static class PFText {
         {"Numbering","Numeração"},
         {"Include in list of figures","Incluir na lista de figuras"},
         {"Keep caption and picture together","Manter legenda e figura juntas"},
-        {"Save caption","Salvar legenda"},
         {"Insert as hyperlink","Inserir como hiperlink"},
         {"Duplicate","Duplicar"},
         {"Export .py","Exportar .py"},

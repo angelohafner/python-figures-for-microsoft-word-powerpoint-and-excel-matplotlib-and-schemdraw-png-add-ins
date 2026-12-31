@@ -25,11 +25,12 @@ End Sub
 Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     Select Case control.Id
         Case "pfNativeDiagnostics": CreateObject("WScript.Shell").Run """" & Environ$("LOCALAPPDATA") & "\PythonFigures\app\FigureStudio.exe"" --diagnostics", 1, False
-        Case "pfNativeNumber": PFNumber
+        Case "pfNativeSeqTable": PFSeqTable
+        Case "pfNativeSeqFigure": PFSeqFigure
+        Case "pfNativeSeqChart": PFSeqChart
+        Case "pfNativeSeqExhibit": PFSeqExhibit
         Case "pfNativeCite": PFCite
-        Case "pfNativeCaption": PFCaption
         Case "pfNativeUpdate": PFUpdate
-        Case "pfNativeList": PFList
         Case "pfNativeManage": PFManage
         Case "pfNativeData": PFFromData
         Case "pfNativeLibrary": PFLibrary
@@ -43,24 +44,28 @@ Public Sub PFNativeClick(ByVal control As Office.IRibbonControl)
     End Select
 End Sub
 
-Public Sub PFNumber()
-    PFReference "Number"
+Public Sub PFSeqTable()
+    PFReference "SeqTable"
+End Sub
+
+Public Sub PFSeqFigure()
+    PFReference "SeqFigure"
+End Sub
+
+Public Sub PFSeqChart()
+    PFReference "SeqChart"
+End Sub
+
+Public Sub PFSeqExhibit()
+    PFReference "SeqExhibit"
 End Sub
 
 Public Sub PFCite()
     PFReference "Cite"
 End Sub
 
-Public Sub PFCaption()
-    PFReference "Caption"
-End Sub
-
 Public Sub PFUpdate()
     PFReference "Update"
-End Sub
-
-Public Sub PFList()
-    PFReference "List"
 End Sub
 
 Public Sub PFManage()
@@ -84,7 +89,7 @@ Private Sub PFReference(ByVal action As String)
         End If
     End If
     root = Environ$("LOCALAPPDATA") & "\PythonFigures\app\"
-    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.5.txt") Then Err.Raise 5, , "Run PrepareEditor.cmd from the 1.5 package first."
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.5.1.txt") Then Err.Raise 5, , "Run PrepareEditor.cmd from the 1.5.1 package first."
     CreateObject("WScript.Shell").Run """" & root & "FigureStudio.exe"" --office " & kind & " " & CStr(handle) & " " & action, 1, False
     Exit Sub
 Failed:
@@ -131,8 +136,8 @@ Public Sub PFDefaults()
     Dim root As String
     On Error GoTo Failed
     root = Environ$("LOCALAPPDATA") & "\PythonFigures\app\"
-    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.5.txt") Then
-        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.5 package first."
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(root & "native-editor-1.5.1.txt") Then
+        Err.Raise 5, , "Run PrepareEditor.cmd from the 1.5.1 package first."
     End If
     CreateObject("WScript.Shell").Run """" & root & "FigureStudio.exe"" --defaults", 1, False
     Exit Sub
@@ -170,7 +175,7 @@ Public Sub PFReplacePNG()
 End Sub
 
 Public Function PFNativeVersion() As String
-    PFNativeVersion = "Python Figures 1.5 - " & Application.Name
+    PFNativeVersion = "Python Figures 1.5.1 - " & Application.Name
 End Function
 
 Private Function Encoded(ByVal node As Object, ByVal kind As String, ByRef bytes() As Byte) As String
@@ -303,7 +308,7 @@ Private Sub RenderPicture(ByVal mode As String)
     If Not fs.FileExists(editor) Or Not fs.FileExists(root & "\python313\ready.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the Python Figures package once on this PC."
     End If
-    If Not fs.FileExists(root & "\app\native-editor-1.5.txt") Then
+    If Not fs.FileExists(root & "\app\native-editor-1.5.1.txt") Then
         Err.Raise 5, , "Run PrepareEditor.cmd from the updated native ZIP before editing figures."
     End If
     folder = fs.BuildPath(fs.GetSpecialFolder(2), "PF-" & fs.GetTempName)

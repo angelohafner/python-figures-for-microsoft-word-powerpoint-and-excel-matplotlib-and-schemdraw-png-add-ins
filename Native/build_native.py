@@ -1,5 +1,6 @@
 """Build on Windows after Build.ps1. Requires pyOpenVBA 6.6.3."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -14,6 +15,11 @@ HOSTS = [(ExcelFile, "PFExcel.xlam"), (WordFile, "PFWord.dotm"),
 
 
 def build():
+    # Each PFNativeClick branch must dispatch to an existing macro.
+    methods = set(re.findall(r"Public Sub (PF\w+)\(", SOURCE))
+    actions = set(re.findall(r'Case "pfNative\w+": (PF\w+)', SOURCE))
+    if actions - methods:
+        raise ValueError("Missing macros: " + ", ".join(sorted(actions - methods)))
     for host, name in HOSTS:
         path = HERE / name
         with host(path) as doc:

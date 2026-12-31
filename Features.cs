@@ -301,7 +301,7 @@ internal sealed class DiagnosticsDialog:ToolWindow {
         ActionButton("Copy report",170,370,145,()=>Clipboard.SetText(report.Text));
         ActionButton("Open folder",328,370,155,()=>Process.Start("explorer.exe","\""+AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\')+"\""));
         CancelAt(590,370);
-        report.Text="Python Figures 1.5\r\n"+Studio.PythonPath()+"\r\n\r\nRun tests renders a built-in example only.";
+        report.Text="Python Figures 1.5.1\r\n"+Studio.PythonPath()+"\r\n\r\nRun tests renders a built-in example only.";
     }
     internal static string Test(){
         var temp=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"PF-test-"+Guid.NewGuid().ToString("N"))).FullName;
@@ -312,7 +312,7 @@ internal sealed class DiagnosticsDialog:ToolWindow {
                 "print('Python',sys.version.split()[0])\nfor m in [matplotlib, PIL, schemdraw, numpy]: print(m.__name__,m.__version__)\nplt.plot([0,1],[1,2])");
             var info=new ProcessStartInfo(Studio.PythonPath()," -I -B -X utf8 \""+Path.Combine(dir,"render.py")+"\" 96 no original"){
                 WorkingDirectory=temp,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
-            var report=new StringBuilder("Python Figures 1.5\r\n"+Studio.PythonPath()+"\r\n");
+            var report=new StringBuilder("Python Figures 1.5.1\r\n"+Studio.PythonPath()+"\r\n");
             using(var proc=Process.Start(info)){
                 var output=proc.StandardOutput.ReadToEndAsync();var err=proc.StandardError.ReadToEndAsync();
                 if(!proc.WaitForExit(90000)){proc.Kill();throw new Exception("Timeout");}
@@ -324,7 +324,7 @@ internal sealed class DiagnosticsDialog:ToolWindow {
                 var reg=Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Office\"+host+@"\Addins\PythonFigures.Connect","LoadBehavior",null);
                 report.AppendLine(host+"   COM LoadBehavior = "+(reg??"not registered"));
             }
-            report.AppendLine("VBA editor   "+(File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PythonFigures","app","native-editor-1.5.txt"))?"prepared":"not prepared"));
+            report.AppendLine("VBA editor   "+(File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PythonFigures","app","native-editor-1.5.1.txt"))?"prepared":"not prepared"));
             return report.ToString();
         }finally{try{Directory.Delete(temp,true);}catch(IOException){}}
     }
