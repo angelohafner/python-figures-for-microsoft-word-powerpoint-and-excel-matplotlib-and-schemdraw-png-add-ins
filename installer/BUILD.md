@@ -1,6 +1,6 @@
 # Building the combined Windows installer
 
-Installer 1.5.2 pairs Iguana LaTeX 2.5 with Python Figures 1.5.1. The Iguana build includes the optional Word template alongside the COM files. Rebuild the template after changing its embedded VBA project.
+Installer 1.5.3 pairs Iguana LaTeX 2.6 with Python Figures 1.5.1. The Iguana build includes the optional Word template alongside the COM files. Rebuild the template after changing its embedded VBA project.
 
 Use Windows x64, Windows PowerShell or PowerShell 7, the .NET Framework 4.8 compiler and Inno Setup 6.7.3. The installer uses the existing COM projects from both repositories.
 

@@ -8,7 +8,7 @@
 [Setup]
 AppId=OfficeScienceSuite{#Suffix}
 AppName=Iguana LaTeX and Python Figures{#Suffix}
-AppVersion=1.5.2
+AppVersion=1.5.3
 AppPublisher=Angelo Hafner
 DefaultDirName={localappdata}\OfficeScienceSuite{#Suffix}
 PrivilegesRequired=lowest
@@ -32,7 +32,7 @@ SetupLogging=yes
 ChangesAssociations=no
 [Messages]
 WelcomeLabel1=Iguana LaTeX and Python Figures
-WelcomeLabel2=Install both add-ins for your Windows account.%n%nIguana LaTeX 2.5 centers equation numbers vertically in Word and keeps existing cross-references. Python Figures 1.5.1 adds four number sequences and cross-references in Word, PowerPoint and Excel.%n%nClose all three Office apps before continuing. Setup downloads about 108 MB and requires 64-bit desktop Office. It replaces the COM registrations for earlier editions.%n%nRun only code you trust. Python scripts run with your account permissions.
+WelcomeLabel2=Install both add-ins for your Windows account.%n%nIguana LaTeX 2.6 adds six math fonts, live font previews and a saved default in Word. Python Figures 1.5.1 adds four number sequences and cross-references in Word, PowerPoint and Excel.%n%nClose all three Office apps before continuing. Setup downloads about 108 MB and requires 64-bit desktop Office. It replaces the COM registrations for earlier editions.%n%nRun only code you trust. Python scripts run with your account permissions.
 FinishedLabel=Open a blank document in Word to see both tabs. In Word, PowerPoint or Excel, select a Python picture and choose Python Figures > Edit Figure to reopen its code.%n%nQuick mode works offline. Full LaTeX may download packages when you first render a formula or circuit.
 [Files]
 #include "dependencies.iss"

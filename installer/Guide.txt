@@ -1,4 +1,4 @@
-Iguana LaTeX 2.5 and Python Figures 1.5.1 (installer 1.5.2)
+Iguana LaTeX 2.6 and Python Figures 1.5.1 (installer 1.5.3)
 Windows desktop Office
 
 OPEN THE OFFLINE GUIDE
@@ -60,6 +60,22 @@ Only run scripts you trust. Remove secrets before sharing a file.
 External data and additional Python packages must be available separately.
 
 IGUANA LATEX IN WORD
+Turn off Quick mode and choose a math font next to the size. Changing
+the font previews the equation. Press Ctrl+Enter to insert or update.
+Use Set as default to remember a font for new equations in COM and VBA.
+Computer Modern preserves the original rendering. You can also choose
+Cambria Math, TeX Gyre Termes Math, TeX Gyre Pagella Math, STIX Two Math
+or Fira Math. Cambria Math needs to be installed. Tectonic may download
+resources on first use. Quick mode uses its own fixed font.
+Keep the Word picture title and alternative text when copying or editing.
+An older picture with no saved font opens with Computer Modern.
+
+Desmarque Quick mode e escolha a fonte ao lado do tamanho. A prévia
+é atualizada quando a fonte muda. Use Ctrl+Enter para confirmar e
+Set as default para definir a fonte das novas equações em COM e VBA.
+A equação guarda a fonte no título da imagem e o código no texto
+alternativo. A preferência não altera as equações antigas.
+
 Choose Iguana LaTeX > New Formula. In Quick mode, try x^2.
 For TikZ or CircuitikZ, clear Quick mode and allow time for the first
 package download. Select the image and click Number Equation. Enter
