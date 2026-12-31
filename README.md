@@ -151,7 +151,7 @@ Both editions read scripts embedded by 1.1, 1.2, 1.3 and 1.4. New figures start 
 
 **[Download Office-Addins-Setup.exe](https://github.com/angelohafner/python-figures-for-microsoft-word-powerpoint-and-excel-matplotlib-and-schemdraw-png-add-ins/raw/refs/heads/main/downloads/Office-Addins-Setup.exe)**
 
-Installer **1.5.1** adds **Iguana LaTeX** to Word and **Python Figures** to Word, PowerPoint and Excel. Both repositories offer the same file. Run it once per Windows account.
+Installer **1.5.2** adds **Iguana LaTeX 2.5** to Word and **Python Figures 1.5.1** to Word, PowerPoint and Excel. Both repositories offer the same file. Run it once per Windows account.
 
 1. Use Windows 10 or 11 x64, 64-bit desktop Office and .NET Framework 4.8. Save your work and close all three Office apps.
 2. Verify the download before opening it. This release is unsigned. Follow your organization's software policy. In PowerShell, run the following command from the download folder and compare the result with the SHA-256 below.
@@ -160,7 +160,7 @@ Installer **1.5.1** adds **Iguana LaTeX** to Word and **Python Figures** to Word
    Get-FileHash .\Office-Addins-Setup.exe -Algorithm SHA256
    ~~~
 
-   SHA-256: **29537FB0E5D38BA673188187627A46CD83F437F09F402D7A6BCFC2FCF1B49375**
+   SHA-256: **12C4D2B803318AEFA37BF3CB8F8606B92768439C291EC3B8D5B519D0AF6A5AE9**
 
 3. Open the installer, choose **Next → Install** and stay online. Setup downloads about 108 MB of verified dependencies, including a private Python runtime, Matplotlib, Schemdraw, Tectonic and Poppler. No separate Python or LaTeX setup is required.
 4. Choose **Open the tutorial examples folder** if desired, then **Finish**. You can also find **Tutorial examples** in the Start menu.

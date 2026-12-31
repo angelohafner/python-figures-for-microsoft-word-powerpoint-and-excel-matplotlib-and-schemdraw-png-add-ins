@@ -8,6 +8,7 @@ $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $src=Join-Path $PSScriptRoot 'payload'
 New-Item -ItemType Directory -Force "$src\Iguana","$src\Figures\examples","$src\Examples" | Out-Null
+Copy-Item "$Iguana\IguanaLaTeX.dotm" "$src\Iguana\IguanaLaTeX.dotm" -Force
 foreach($n in 'Editor.exe','Iguana.dll','LICENSE.txt','WpfMath.dll','WpfMath.Shared.dll'){Copy-Item "$Iguana\bin\$n" "$src\Iguana" -Force}
 foreach($n in 'ICSharpCode.AvalonEdit.dll','AvalonEdit-LICENSE.txt','Help.html','PythonFigures.dll','render.py','figure_tools.py'){Copy-Item "$Figures\app\$n" "$src\Figures\$n" -Force}
 Get-ChildItem "$Figures\app\examples" -File | Where-Object Extension -in '.py','.png' | Copy-Item -Destination "$src\Figures\examples" -Force

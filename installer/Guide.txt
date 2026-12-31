@@ -1,4 +1,4 @@
-Iguana LaTeX and Python Figures 1.5.1
+Iguana LaTeX 2.5 and Python Figures 1.5.1 (installer 1.5.2)
 Windows desktop Office
 
 OPEN THE OFFLINE GUIDE
@@ -62,7 +62,21 @@ External data and additional Python packages must be available separately.
 IGUANA LATEX IN WORD
 Choose Iguana LaTeX > New Formula. In Quick mode, try x^2.
 For TikZ or CircuitikZ, clear Quick mode and allow time for the first
-package download. Select the inserted picture to edit or number it.
+package download. Select the image and click Number Equation. Enter
+an ID such as eq:energy. The middle cell of a borderless row holds
+the equation. The right cell holds the vertically centered number.
+Resize with a corner handle. Move the entire table to keep its number.
+Click Cross-reference to cite the ID. Select the main text and press
+F9 after moving equations. Repeat for references before their target.
+
+Editing a numbered 2.4 equation or using Number Equation again
+converts its old tab layout, retaining the bookmark. Equations already
+in your own tables keep the in-cell layout. The optional VBA template
+is in Iguana\IguanaLaTeX.dotm. The installer enables COM by default.
+
+Para numerar, selecione a equação e clique em Number Equation.
+Para citar, use Cross-reference. Ao mover uma equação, leve a tabela
+inteira e pressione F9 com o texto selecionado para atualizar os campos.
 
 Examples
 Use the Tutorial examples shortcut in the Start menu. Copy examples to your Documents folder before editing them.
